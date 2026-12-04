@@ -8,10 +8,18 @@ const {
 
 const router = express.Router();
 
+function sinAccesoAEmpresa(req, empresaId) {
+  return !req.usuario.empresas.includes(empresaId);
+}
+
 router.post('/', async (req, res) => {
   const errorDeValidacion = validarProveedor(req.body);
   if (errorDeValidacion) {
     return res.status(400).json({ error: errorDeValidacion });
+  }
+
+  if (sinAccesoAEmpresa(req, req.body.empresa_id)) {
+    return res.status(403).json({ error: 'No tiene acceso a esa empresa' });
   }
 
   const { data, error } = await crearProveedor(req.body);
@@ -30,6 +38,10 @@ router.get('/', async (req, res) => {
     return res.status(400).json({ error: 'La empresa es obligatoria' });
   }
 
+  if (sinAccesoAEmpresa(req, empresa_id)) {
+    return res.status(403).json({ error: 'No tiene acceso a esa empresa' });
+  }
+
   const { data, error } = await listarProveedores(empresa_id);
 
   if (error) {
@@ -43,6 +55,10 @@ router.put('/:id', async (req, res) => {
   const errorDeValidacion = validarProveedor(req.body);
   if (errorDeValidacion) {
     return res.status(400).json({ error: errorDeValidacion });
+  }
+
+  if (sinAccesoAEmpresa(req, req.body.empresa_id)) {
+    return res.status(403).json({ error: 'No tiene acceso a esa empresa' });
   }
 
   const { data, error } = await actualizarProveedor(req.params.id, req.body);
