@@ -1,0 +1,715 @@
+{
+    "motor": "postgres",
+    "tablas": [
+        {
+            "filas": 0,
+            "nombre": "adjuntos",
+            "indices": [
+                "adjuntos_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "factura_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre_archivo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "mime_type"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "tamano_bytes"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "url"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                },
+                {
+                    "columna": "factura_id,empresa_id",
+                    "referencia": "facturas.id,empresa_id"
+                }
+            ],
+            "politicas_rls": [
+            ]
+        },
+        {
+            "filas": 0,
+            "nombre": "auditoria",
+            "indices": [
+                "auditoria_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "usuario_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "accion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "entidad"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "entidad_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "jsonb",
+                    "nombre": "detalle"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                },
+                {
+                    "columna": "usuario_id",
+                    "referencia": "usuarios.id"
+                }
+            ],
+            "politicas_rls": [
+            ]
+        },
+        {
+            "filas": 0,
+            "nombre": "empresa_usuarios",
+            "indices": [
+                "empresa_usuarios_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "usuario_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "rol_usuario",
+                    "nombre": "rol"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                },
+                {
+                    "columna": "usuario_id",
+                    "referencia": "usuarios.id"
+                }
+            ],
+            "politicas_rls": [
+                "empresa_usuarios_select"
+            ]
+        },
+        {
+            "filas": 2,
+            "nombre": "empresas",
+            "indices": [
+                "empresas_pkey",
+                "empresas_rtn_key"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "razon_social"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre_comercial"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "rtn"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                "empresas_select"
+            ]
+        },
+        {
+            "filas": 5,
+            "nombre": "facturas",
+            "indices": [
+                "facturas_pkey",
+                "idx_facturas_empresa_vencimiento",
+                "idx_facturas_proveedor",
+                "uq_facturas_id_empresa",
+                "uq_facturas_numero_empresa"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "proveedor_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "numero_factura"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "cai"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "rango_cai"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_factura"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "dias_credito"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_vencimiento"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "tipo_moneda",
+                    "nombre": "moneda"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(12,4)",
+                    "nombre": "tipo_cambio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(14,2)",
+                    "nombre": "subtotal"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(5,2)",
+                    "nombre": "isv_porcentaje"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(14,2)",
+                    "nombre": "isv"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(14,2)",
+                    "nombre": "total"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "concepto"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                },
+                {
+                    "columna": "proveedor_id,empresa_id",
+                    "referencia": "proveedores.id,empresa_id"
+                }
+            ],
+            "politicas_rls": [
+                "facturas_insert",
+                "facturas_select",
+                "facturas_update"
+            ]
+        },
+        {
+            "filas": 0,
+            "nombre": "pago_aplicaciones",
+            "indices": [
+                "idx_aplic_factura",
+                "pago_aplicaciones_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "pago_id"
+                },
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "factura_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(14,2)",
+                    "nombre": "monto_aplicado"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "factura_id,empresa_id",
+                    "referencia": "facturas.id,empresa_id"
+                },
+                {
+                    "columna": "pago_id,empresa_id",
+                    "referencia": "pagos.id,empresa_id"
+                }
+            ],
+            "politicas_rls": [
+            ]
+        },
+        {
+            "filas": 0,
+            "nombre": "pagos",
+            "indices": [
+                "idx_pagos_empresa_fecha",
+                "pagos_pkey",
+                "uq_pagos_id_empresa"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "proveedor_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(14,2)",
+                    "nombre": "monto"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "tipo_moneda",
+                    "nombre": "moneda"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(12,4)",
+                    "nombre": "tipo_cambio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "forma_pago",
+                    "nombre": "forma_pago"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "banco",
+                    "nombre": "banco"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "numero_cuenta"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "referencia"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "nota"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "created_by"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "proveedor_id,empresa_id",
+                    "referencia": "proveedores.id,empresa_id"
+                },
+                {
+                    "columna": "created_by",
+                    "referencia": "usuarios.id"
+                },
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                }
+            ],
+            "politicas_rls": [
+            ]
+        },
+        {
+            "filas": 4,
+            "nombre": "proveedores",
+            "indices": [
+                "idx_proveedores_cai_vencimiento",
+                "proveedores_pkey",
+                "uq_proveedores_id_empresa",
+                "uq_proveedores_rtn_empresa"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "empresa_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "razon_social"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre_comercial"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "rtn"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "telefono"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "email"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "cai"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "cai_rango_desde"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "cai_rango_hasta"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "date",
+                    "nombre": "cai_fecha_limite"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "empresa_id",
+                    "referencia": "empresas.id"
+                }
+            ],
+            "politicas_rls": [
+                "proveedores_insert",
+                "proveedores_select",
+                "proveedores_update"
+            ]
+        },
+        {
+            "filas": 0,
+            "nombre": "usuarios",
+            "indices": [
+                "usuarios_email_key",
+                "usuarios_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "email"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "password_hash"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+            ]
+        }
+    ],
+    "generado_at": "2026-12-04T20:04:26Z"
+}
