@@ -1,21 +1,41 @@
 const request = require('supertest');
 
-jest.mock('../src/supabase', () => ({ from: jest.fn() }));
+jest.mock('../src/supabase', () => ({
+  from: jest.fn(),
+  auth: { getUser: jest.fn() }
+}));
 
 const supabase = require('../src/supabase');
 const app = require('../src/app');
 
+const SESION = { Authorization: 'Bearer token-valido' };
+const EMPRESAS_DE_LA_USUARIA = ['empresa-1'];
+
+let consultaProveedores;
+
 function baseResponde(resultado) {
-  const consulta = {
-    insert: () => consulta,
-    update: () => consulta,
-    select: () => consulta,
-    eq: () => consulta,
+  consultaProveedores = {
+    insert: () => consultaProveedores,
+    update: () => consultaProveedores,
+    select: () => consultaProveedores,
+    eq: () => consultaProveedores,
     order: () => Promise.resolve(resultado),
     single: () => Promise.resolve(resultado),
     maybeSingle: () => Promise.resolve(resultado)
   };
-  supabase.from.mockReturnValue(consulta);
+}
+
+function membresias() {
+  return {
+    select: () => ({
+      eq: () => ({
+        eq: () => Promise.resolve({
+          data: EMPRESAS_DE_LA_USUARIA.map((empresa_id) => ({ empresa_id })),
+          error: null
+        })
+      })
+    })
+  };
 }
 
 const proveedorValido = {
@@ -27,13 +47,62 @@ const proveedorValido = {
 
 beforeEach(() => {
   supabase.from.mockReset();
+  supabase.auth.getUser.mockReset();
+
+  supabase.auth.getUser.mockResolvedValue({
+    data: { user: { id: 'usuaria-1', email: 'analista.demo@example.com' } },
+    error: null
+  });
+
+  supabase.from.mockImplementation((tabla) =>
+    tabla === 'empresa_usuarios' ? membresias() : consultaProveedores
+  );
+});
+
+describe('Sesion y acceso por empresa', () => {
+  it('responde 401 si no trae sesion', async () => {
+    const respuesta = await request(app).get('/api/proveedores?empresa_id=empresa-1');
+
+    expect(respuesta.statusCode).toBe(401);
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('responde 403 al listar proveedores de una empresa ajena', async () => {
+    const respuesta = await request(app)
+      .get('/api/proveedores?empresa_id=empresa-ajena')
+      .set(SESION);
+
+    expect(respuesta.statusCode).toBe(403);
+    expect(respuesta.body.error).toBe('No tiene acceso a esa empresa');
+    expect(supabase.from).not.toHaveBeenCalledWith('proveedores');
+  });
+
+  it('responde 403 al crear un proveedor en una empresa ajena', async () => {
+    const respuesta = await request(app)
+      .post('/api/proveedores')
+      .set(SESION)
+      .send({ ...proveedorValido, empresa_id: 'empresa-ajena' });
+
+    expect(respuesta.statusCode).toBe(403);
+    expect(supabase.from).not.toHaveBeenCalledWith('proveedores');
+  });
+
+  it('responde 403 al editar un proveedor de una empresa ajena', async () => {
+    const respuesta = await request(app)
+      .put('/api/proveedores/prov-1')
+      .set(SESION)
+      .send({ ...proveedorValido, empresa_id: 'empresa-ajena' });
+
+    expect(respuesta.statusCode).toBe(403);
+    expect(supabase.from).not.toHaveBeenCalledWith('proveedores');
+  });
 });
 
 describe('POST /api/proveedores', () => {
   it('responde 400 si falta la empresa', async () => {
     const { empresa_id, ...sinEmpresa } = proveedorValido;
 
-    const respuesta = await request(app).post('/api/proveedores').send(sinEmpresa);
+    const respuesta = await request(app).post('/api/proveedores').set(SESION).send(sinEmpresa);
 
     expect(respuesta.statusCode).toBe(400);
     expect(respuesta.body.error).toBe('La empresa es obligatoria');
@@ -42,6 +111,7 @@ describe('POST /api/proveedores', () => {
   it('responde 400 si la razon social esta vacia', async () => {
     const respuesta = await request(app)
       .post('/api/proveedores')
+      .set(SESION)
       .send({ ...proveedorValido, razon_social: '   ' });
 
     expect(respuesta.statusCode).toBe(400);
@@ -51,6 +121,7 @@ describe('POST /api/proveedores', () => {
   it('responde 400 si el RTN no tiene 14 digitos', async () => {
     const respuesta = await request(app)
       .post('/api/proveedores')
+      .set(SESION)
       .send({ ...proveedorValido, rtn: '0801199912345' });
 
     expect(respuesta.statusCode).toBe(400);
@@ -60,6 +131,7 @@ describe('POST /api/proveedores', () => {
   it('responde 400 si trae CAI sin rango autorizado', async () => {
     const respuesta = await request(app)
       .post('/api/proveedores')
+      .set(SESION)
       .send({ ...proveedorValido, cai: 'ABC123', cai_fecha_limite: '2027-01-31' });
 
     expect(respuesta.statusCode).toBe(400);
@@ -69,6 +141,7 @@ describe('POST /api/proveedores', () => {
   it('responde 400 si trae CAI sin fecha limite', async () => {
     const respuesta = await request(app)
       .post('/api/proveedores')
+      .set(SESION)
       .send({
         ...proveedorValido,
         cai: 'ABC123',
@@ -83,7 +156,7 @@ describe('POST /api/proveedores', () => {
   it('responde 201 con el proveedor creado', async () => {
     baseResponde({ data: { id: 'prov-1', ...proveedorValido }, error: null });
 
-    const respuesta = await request(app).post('/api/proveedores').send(proveedorValido);
+    const respuesta = await request(app).post('/api/proveedores').set(SESION).send(proveedorValido);
 
     expect(respuesta.statusCode).toBe(201);
     expect(respuesta.body.id).toBe('prov-1');
@@ -92,7 +165,7 @@ describe('POST /api/proveedores', () => {
   it('responde 500 si la base falla', async () => {
     baseResponde({ data: null, error: { message: 'fallo' } });
 
-    const respuesta = await request(app).post('/api/proveedores').send(proveedorValido);
+    const respuesta = await request(app).post('/api/proveedores').set(SESION).send(proveedorValido);
 
     expect(respuesta.statusCode).toBe(500);
     expect(respuesta.body.error).toBe('No se pudo registrar el proveedor');
@@ -101,7 +174,7 @@ describe('POST /api/proveedores', () => {
 
 describe('GET /api/proveedores', () => {
   it('responde 400 si falta la empresa', async () => {
-    const respuesta = await request(app).get('/api/proveedores');
+    const respuesta = await request(app).get('/api/proveedores').set(SESION);
 
     expect(respuesta.statusCode).toBe(400);
     expect(respuesta.body.error).toBe('La empresa es obligatoria');
@@ -110,7 +183,9 @@ describe('GET /api/proveedores', () => {
   it('responde 200 con la lista de proveedores', async () => {
     baseResponde({ data: [{ id: 'prov-1' }, { id: 'prov-2' }], error: null });
 
-    const respuesta = await request(app).get('/api/proveedores?empresa_id=empresa-1');
+    const respuesta = await request(app)
+      .get('/api/proveedores?empresa_id=empresa-1')
+      .set(SESION);
 
     expect(respuesta.statusCode).toBe(200);
     expect(respuesta.body).toHaveLength(2);
@@ -121,6 +196,7 @@ describe('PUT /api/proveedores/:id', () => {
   it('responde 400 si el RTN no tiene 14 digitos', async () => {
     const respuesta = await request(app)
       .put('/api/proveedores/prov-1')
+      .set(SESION)
       .send({ ...proveedorValido, rtn: '123' });
 
     expect(respuesta.statusCode).toBe(400);
@@ -130,7 +206,10 @@ describe('PUT /api/proveedores/:id', () => {
   it('responde 404 si el proveedor no existe en esa empresa', async () => {
     baseResponde({ data: null, error: null });
 
-    const respuesta = await request(app).put('/api/proveedores/no-existe').send(proveedorValido);
+    const respuesta = await request(app)
+      .put('/api/proveedores/no-existe')
+      .set(SESION)
+      .send(proveedorValido);
 
     expect(respuesta.statusCode).toBe(404);
     expect(respuesta.body.error).toBe('Proveedor no encontrado');
@@ -139,7 +218,10 @@ describe('PUT /api/proveedores/:id', () => {
   it('responde 200 con el proveedor actualizado', async () => {
     baseResponde({ data: { id: 'prov-1', ...proveedorValido }, error: null });
 
-    const respuesta = await request(app).put('/api/proveedores/prov-1').send(proveedorValido);
+    const respuesta = await request(app)
+      .put('/api/proveedores/prov-1')
+      .set(SESION)
+      .send(proveedorValido);
 
     expect(respuesta.statusCode).toBe(200);
     expect(respuesta.body.id).toBe('prov-1');
