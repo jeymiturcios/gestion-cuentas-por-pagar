@@ -140,7 +140,7 @@
             ]
         },
         {
-            "filas": 0,
+            "filas": 4,
             "nombre": "empresa_usuarios",
             "indices": [
                 "empresa_usuarios_pkey"
@@ -655,7 +655,7 @@
             ]
         },
         {
-            "filas": 0,
+            "filas": 2,
             "nombre": "usuarios",
             "indices": [
                 "usuarios_email_key",
@@ -683,12 +683,6 @@
                 {
                     "pk": false,
                     "nulo": false,
-                    "tipo": "text",
-                    "nombre": "password_hash"
-                },
-                {
-                    "pk": false,
-                    "nulo": false,
                     "tipo": "boolean",
                     "nombre": "activo"
                 },
@@ -706,10 +700,15 @@
                 }
             ],
             "relaciones": [
+                {
+                    "columna": "id",
+                    "referencia": "auth.users.id"
+                }
             ],
             "politicas_rls": [
+                "usuarios_select_propio"
             ]
         }
     ],
-    "generado_at": "2026-12-04T20:04:26Z"
+    "generado_at": "2026-12-04T21:25:57Z"
 }
