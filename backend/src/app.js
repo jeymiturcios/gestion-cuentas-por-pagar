@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const rutasProveedores = require('./rutas/proveedores.rutas');
+const verificarSesion = require('./middlewares/verificarSesion');
+
 
 const NOMBRE_SERVICIO = 'cuentas-por-pagar-api';
 
@@ -18,7 +20,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use('/api/proveedores', rutasProveedores);
+app.use('/api/proveedores', verificarSesion, rutasProveedores);
 
 app.use((req, res) => {
   res.status(404).json({
