@@ -466,6 +466,11 @@ svg {
   height: 100%;
 }
 
+/* Proporciones de la vista previa: 32,000 / 24,500 / 18,200 sobre 74,700 */
+.seg-pendientes { width: 42.8%; }
+.seg-por-vencer { width: 32.8%; }
+.seg-vencidas { width: 24.4%; }
+
 .seg-azul { background: var(--azul); }
 .seg-naranja { background: #f59e0b; }
 .seg-rojo { background: var(--rojo); }
@@ -799,6 +804,574 @@ svg {
   color: rgba(255, 255, 255, 0.72);
 }
 
+.error-icono {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  color: #93b4ea;
+}
+
+/* ---------- Utilidades ---------- */
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.boton-bloque {
+  width: 100%;
+}
+
+.boton:disabled {
+  opacity: 0.65;
+  cursor: progress;
+  transform: none;
+}
+
+.boton-borde {
+  border-color: var(--borde);
+  background: #fff;
+  color: var(--tinta);
+}
+
+.boton-borde:hover {
+  border-color: #c7d6ee;
+  background: var(--fondo-2);
+}
+
+.boton-icono {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.boton-icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.boton-icono:hover,
+.boton-icono[aria-pressed="true"] {
+  background: var(--fondo-2);
+  color: var(--tinta);
+}
+
+.alerta {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio-md);
+  font-size: 0.92rem;
+}
+
+.alerta-error {
+  background: var(--rojo-suave);
+  color: #991b1b;
+}
+
+.noscript {
+  margin: 1rem;
+  text-align: center;
+}
+
+.pill-gris {
+  background: #f1f5f9;
+  color: var(--tinta-2);
+}
+
+/* ---------- Login ---------- */
+
+.pagina-login {
+  background: var(--fondo-2);
+}
+
+.login {
+  display: grid;
+  min-height: 100vh;
+}
+
+.login-panel {
+  display: none;
+}
+
+.marca-clara .marca-texto strong {
+  color: #fff;
+}
+
+.marca-clara .marca-texto small {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.marca-clara .marca-icono {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-formulario {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem 2rem;
+  background: #fff;
+}
+
+.login-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+  text-decoration: none;
+}
+
+.login-volver svg {
+  width: 18px;
+  height: 18px;
+}
+
+.login-volver:hover {
+  color: var(--tinta);
+}
+
+.login-caja {
+  width: 100%;
+  max-width: 25rem;
+  margin: auto;
+  padding: 2.5rem 0;
+}
+
+.login-caja h1 {
+  font-size: 1.8rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+.login-bajada {
+  margin-top: 0.5rem;
+  color: var(--tinta-2);
+}
+
+.formulario {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 2rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.campo label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campo input,
+.selector-empresa select,
+.buscador input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--tinta);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.campo input:focus,
+.selector-empresa select:focus,
+.buscador input:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+.campo-contrasena {
+  position: relative;
+}
+
+.campo-contrasena input {
+  padding-right: 3.25rem;
+}
+
+.campo-contrasena .boton-icono {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+}
+
+.login-nota {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--tinta-2);
+}
+
+.login-nota svg {
+  width: 16px;
+  height: 16px;
+}
+
+.login-ayuda {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borde);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--tinta-3);
+}
+
+.login-pie {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.login-pie strong {
+  color: var(--tinta-2);
+}
+
+/* ---------- Portal privado ---------- */
+
+.pagina-admin {
+  background: var(--fondo-2);
+}
+
+.pantalla-carga {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+  color: var(--tinta-2);
+}
+
+.girador {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--borde);
+  border-top-color: var(--marino-900);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.portal-barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+
+.portal-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.selector-empresa {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.selector-empresa svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--tinta-2);
+  pointer-events: none;
+}
+
+.selector-empresa select {
+  padding: 0.55rem 1rem 0.55rem 2.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usuaria {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--azul-suave);
+  color: var(--marino-900);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.usuaria-correo {
+  display: none;
+  font-size: 0.85rem;
+  color: var(--tinta-2);
+}
+
+.portal-cuerpo {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.portal-menu {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+
+.portal-menu-titulo {
+  display: none;
+}
+
+.portal-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radio-md);
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.portal-item svg {
+  width: 18px;
+  height: 18px;
+}
+
+.portal-item em {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 0.65rem;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--tinta-3);
+}
+
+.portal-item[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.portal-item.activo {
+  background: var(--marino-900);
+  color: #fff;
+  font-weight: 600;
+}
+
+.portal-principal {
+  min-width: 0;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.portal-encabezado {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.portal-encabezado h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.contador {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--azul-suave);
+  color: var(--azul);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.contador:empty {
+  display: none;
+}
+
+.portal-sub {
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+}
+
+.buscador {
+  position: relative;
+}
+
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 0.95rem;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--tinta-3);
+  pointer-events: none;
+}
+
+.buscador input {
+  padding-left: 2.6rem;
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.resumen-tarjeta {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+}
+
+.resumen-tarjeta span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--tinta-2);
+}
+
+.resumen-tarjeta strong {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.tabla-tarjeta {
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+/* En el celular cada fila es una tarjeta con su etiqueta */
+.tabla thead {
+  display: none;
+}
+
+.tabla tr {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.tabla tbody tr:first-child {
+  border-top: 0;
+}
+
+.tabla td {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.tabla td::before {
+  content: attr(data-etiqueta);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tinta-3);
+}
+
+.tabla td[data-etiqueta="Proveedor"] {
+  grid-template-columns: 1fr;
+}
+
+.tabla td[data-etiqueta="Proveedor"]::before {
+  display: none;
+}
+
+.tabla td .pill {
+  justify-self: start;
+}
+
+/* El dato secundario va debajo del principal, en la columna de valores */
+.tabla td .celda-secundaria {
+  grid-column: 2;
+  margin-top: -0.4rem;
+}
+
+.tabla td[data-etiqueta="Proveedor"] .celda-secundaria {
+  grid-column: 1;
+}
+
+.celda-principal {
+  display: block;
+  font-weight: 600;
+}
+
+.celda-secundaria {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--tinta-2);
+  word-break: break-word;
+}
+
+.estado-tabla {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--tinta-2);
+}
+
 /* =========================================================
    Tablet (640 px o más)
    ========================================================= */
@@ -877,6 +1450,75 @@ svg {
   .pie-nota {
     width: 100%;
   }
+
+  .login-formulario {
+    padding: 2rem 3rem;
+  }
+
+  .portal-acciones {
+    width: auto;
+  }
+
+  .selector-empresa {
+    flex: none;
+    width: 15rem;
+  }
+
+  .usuaria-correo {
+    display: inline;
+  }
+
+  .portal-encabezado {
+    grid-template-columns: 1fr minmax(0, 20rem);
+    align-items: end;
+  }
+
+  .resumen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tabla de verdad desde 900 px */
+@media (min-width: 900px) {
+  .tabla thead {
+    display: table-header-group;
+  }
+
+  .tabla tr {
+    display: table-row;
+    padding: 0;
+  }
+
+  .tabla th,
+  .tabla td {
+    display: table-cell;
+    padding: 0.85rem 1.1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-top: 1px solid var(--borde);
+  }
+
+  .tabla th {
+    border-top: 0;
+    background: var(--fondo-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tinta-2);
+  }
+
+  .tabla td::before {
+    display: none;
+  }
+
+  .tabla td .celda-secundaria {
+    margin-top: 0;
+  }
+
+  .tabla tbody tr:hover {
+    background: #fafbfd;
+  }
 }
 
 /* =========================================================
@@ -928,6 +1570,148 @@ svg {
 
   .garantia {
     flex-direction: column;
+  }
+
+  /* Login dividido: panel oscuro a la izquierda, formulario a la derecha */
+  .login {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .login-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    overflow: hidden;
+    padding: 2.5rem 3rem;
+    color: #fff;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 40%, rgba(37, 99, 235, 0.22), transparent 70%),
+      linear-gradient(160deg, var(--marino-950), var(--marino-900) 60%, var(--marino-800));
+  }
+
+  .login-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 22px);
+    mask-image: radial-gradient(ellipse 60% 45% at 50% 42%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 45% at 50% 42%, #000 30%, transparent 75%);
+    pointer-events: none;
+  }
+
+  .login-panel > * {
+    position: relative;
+  }
+
+  .login-ilustracion {
+    display: grid;
+    place-items: center;
+  }
+
+  .login-circulo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 9.5rem;
+    height: 9.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .login-circulo > svg {
+    width: 64px;
+    height: 64px;
+    stroke-width: 1.5;
+  }
+
+  .login-check {
+    position: absolute;
+    right: 2rem;
+    bottom: 2rem;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 3px solid var(--marino-900);
+    border-radius: 50%;
+    background: var(--azul);
+  }
+
+  .login-check svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.6;
+  }
+
+  .login-panel-titulo {
+    max-width: 22rem;
+    font-size: 1.9rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+
+  .login-panel-texto {
+    max-width: 24rem;
+    margin-top: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .login-panel-pie {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .login-panel-pie svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Portal con menú lateral */
+  .portal-barra {
+    padding: 0.75rem 2rem;
+  }
+
+  .portal-cuerpo {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: calc(100vh - 4.1rem);
+  }
+
+  .portal-menu {
+    flex-direction: column;
+    gap: 0.2rem;
+    overflow: visible;
+    padding: 1.5rem 1rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--borde);
+  }
+
+  .portal-menu-titulo {
+    display: block;
+    margin: 0 0 0.5rem 0.8rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .portal-item {
+    padding: 0.65rem 0.8rem;
+  }
+
+  .portal-item em {
+    margin-left: auto;
+  }
+
+  .portal-principal {
+    padding: 2rem 2.5rem 3rem;
   }
 }
 
