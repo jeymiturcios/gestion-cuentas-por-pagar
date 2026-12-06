@@ -115,7 +115,7 @@
 
   selector.addEventListener('change', function () {
     localStorage.setItem(CLAVE_EMPRESA, selector.value);
-    cargarProveedores();
+    void cargarProveedores(); // maneja sus propios errores y los muestra en la tabla
   });
 
   $('buscador').addEventListener('input', pintar);
@@ -128,7 +128,7 @@
   });
 
   // Al volver la conexión se piden los datos frescos y el aviso desaparece.
-  window.addEventListener('online', cargarProveedores);
+  window.addEventListener('online', function () { void cargarProveedores(); });
   window.addEventListener('offline', function () {
     const aviso = $('aviso-sin-conexion');
     if (aviso.hidden) {
@@ -142,14 +142,21 @@
   // ---------- 3. Proveedores ----------
 
   async function cargarProveedores() {
+    // El id que viaja a la API sale de la lista que entregó el servidor, no del
+    // <select>: un valor manipulado en la página no llega a armar la URL.
     const empresa = empresas.find(function (e) { return e.id === selector.value; });
-    $('empresa-actual').textContent = empresa ? empresa.razon_social : '';
     proveedores = [];
     $('cuerpo-tabla').replaceChildren();
+    if (!empresa) {
+      $('empresa-actual').textContent = '';
+      mostrarEstado('Elija una empresa.');
+      return;
+    }
+    $('empresa-actual').textContent = empresa.razon_social;
     mostrarEstado('Cargando proveedores…');
 
     try {
-      proveedores = await api('/api/proveedores?empresa_id=' + encodeURIComponent(selector.value));
+      proveedores = await api('/api/proveedores?' + new URLSearchParams({ empresa_id: empresa.id }));
       pintar();
     } catch (e) {
       mostrarEstado('No se pudieron cargar los proveedores. Intente de nuevo.');
@@ -233,4 +240,9 @@
     $('estado-tabla').textContent = texto;
     $('estado-tabla').hidden = texto === '';
   }
-})();
+})().catch(function (error) {
+  // Un error no previsto no debe dejar la pantalla de carga girando para siempre.
+  console.error('No se pudo iniciar el portal:', error);
+  document.getElementById('texto-carga').textContent = 'Ocurrió un error al abrir el portal. Recargue la página.';
+  document.getElementById('enlace-login').hidden = false;
+});
