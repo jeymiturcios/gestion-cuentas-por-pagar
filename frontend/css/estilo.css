@@ -1,0 +1,78 @@
+:root {
+  --azul: #1f4e79;
+  --azul-claro: #e8f0f8;
+  --texto: #1d1d1f;
+  --gris: #5f6368;
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.marca { font-weight: 700; color: var(--azul); text-decoration: none; }
+
+.boton {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radio);
+  background: var(--azul);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.boton-grande { padding: 0.9rem 1.5rem; font-size: 1.05rem; }
+
+.hero {
+  padding: 3rem 1.25rem;
+  text-align: center;
+  background: var(--azul-claro);
+}
+
+.hero h1 { font-size: 1.75rem; margin: 0 0 0.75rem; }
+.hero p { color: var(--gris); max-width: 40rem; margin: 0 auto 1.5rem; }
+
+.funciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 2rem 1.25rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.funciones article {
+  padding: 1.25rem;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--radio);
+}
+
+.funciones h2 { margin-top: 0; font-size: 1.15rem; color: var(--azul); }
+
+.pie { text-align: center; padding: 2rem 1rem; color: var(--gris); font-size: 0.85rem; }
+
+/* Tablet: dos columnas */
+@media (min-width: 640px) {
+  .hero h1 { font-size: 2.25rem; }
+  .funciones { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Escritorio: tres columnas */
+@media (min-width: 1024px) {
+  .hero { padding: 5rem 2rem; }
+  .funciones { grid-template-columns: repeat(3, 1fr); }
+}

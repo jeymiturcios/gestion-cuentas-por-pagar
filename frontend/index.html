@@ -3,13 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sistema de Gestion de Cuentas por Pagar: proveedores, facturas y pagos en un solo lugar.">
-  <title>Cuentas por Pagar</title>
+  <title>Cuentas por Pagar | Proveedores, facturas y pagos en un solo lugar</title>
+  <meta name="description" content="Sistema de gestion de cuentas por pagar: registra proveedores, facturas con CAI y pagos, y conoce que vence esta semana.">
+  <meta name="theme-color" content="#1f4e79">
+  <meta name="learn-verification" content="LEARN-CAP-1DDC923F">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://DOMINIO/">
+  <meta property="og:title" content="Cuentas por Pagar">
+  <meta property="og:description" content="Proveedores, facturas y pagos en un solo lugar, con alertas de vencimiento.">
+  <meta property="og:image" content="https://DOMINIO/img/og-imagen.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
+  <header class="cabecera">
+    <a class="marca" href="/">Cuentas por Pagar</a>
+    <a class="boton" href="/login">Iniciar sesion</a>
+  </header>
+
   <main>
-    <h1>Sistema de Gestion de Cuentas por Pagar</h1>
-    <p>Version en construccion.</p>
+    <section class="hero">
+      <h1>Sabe que debes, a quien y cuando vence</h1>
+      <p>Un solo lugar para los proveedores, las facturas y los pagos de las dos empresas, con aviso antes de que algo venza.</p>
+      <a class="boton boton-grande" href="/login">Entrar al sistema</a>
+    </section>
+
+    <section class="funciones">
+      <article>
+        <h2>Proveedores</h2>
+        <p>RTN, datos de contacto y CAI vigente, con alerta antes de que venza.</p>
+      </article>
+      <article>
+        <h2>Facturas</h2>
+        <p>ISV, moneda y tipo de cambio del BCH, sin alterar el historico.</p>
+      </article>
+      <article>
+        <h2>Pagos</h2>
+        <p>Abonos parciales y un solo cheque para varias facturas, con registro de quien hizo cada cambio.</p>
+      </article>
+    </section>
   </main>
+
+  <footer class="pie">
+    <p>Proyecto academico · Ingenieria de Software II · Datos de demostracion ficticios</p>
+  </footer>
 </body>
 </html>
