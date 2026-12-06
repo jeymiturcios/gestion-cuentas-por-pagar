@@ -5,6 +5,8 @@ const {
   listarProveedores,
   actualizarProveedor
 } = require('../servicios/proveedores.servicio');
+const capturarErrores = require('../middlewares/capturarErrores');
+
 
 const router = express.Router();
 
@@ -12,7 +14,7 @@ function sinAccesoAEmpresa(req, empresaId) {
   return !req.usuario.empresas.includes(empresaId);
 }
 
-router.post('/', async (req, res) => {
+router.post('/', capturarErrores(async (req, res) => {
   const errorDeValidacion = validarProveedor(req.body);
   if (errorDeValidacion) {
     return res.status(400).json({ error: errorDeValidacion });
@@ -29,9 +31,9 @@ router.post('/', async (req, res) => {
   }
 
   res.status(201).json(data);
-});
+}));
 
-router.get('/', async (req, res) => {
+router.get('/', capturarErrores(async (req, res) => {
   const { empresa_id } = req.query;
 
   if (!empresa_id) {
@@ -49,9 +51,9 @@ router.get('/', async (req, res) => {
   }
 
   res.json(data);
-});
+}));
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', capturarErrores(async (req, res) => {
   const errorDeValidacion = validarProveedor(req.body);
   if (errorDeValidacion) {
     return res.status(400).json({ error: errorDeValidacion });
@@ -72,6 +74,6 @@ router.put('/:id', async (req, res) => {
   }
 
   res.json(data);
-});
+}));
 
 module.exports = router;
