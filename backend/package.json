@@ -7,7 +7,12 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "jest",
-    "test:coverage": "jest --coverage --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text"
+    "test:coverage": "jest --coverage --coverageReporters=json-summary --coverageReporters=lcov --coverageReporters=text && node scripts/relativizar-cobertura.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": ["src/**/*.js", "!src/server.js"],
+    "coverageDirectory": "../coverage"
   },
   "author": "Jeymi Turcios",
   "license": "MIT",

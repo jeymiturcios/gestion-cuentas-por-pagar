@@ -13,4 +13,7 @@ async function probarConexion() {
   console.log(`Conexion correcta. Empresas registradas: ${data.length}`);
 }
 
-probarConexion();
+probarConexion().catch((error) => {
+  console.error('Error inesperado:', error.message);
+  process.exitCode = 1;
+});
