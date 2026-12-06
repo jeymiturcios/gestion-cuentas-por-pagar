@@ -19,7 +19,10 @@ pids
 lib-cov
 
 # Coverage directory used by tools like istanbul
-coverage
+# Se versiona SOLO el resumen (lo lee el verificador del curso); el resto se regenera.
+coverage/*
+!coverage/coverage-summary.json
+backend/coverage/
 *.lcov
 
 # nyc test coverage
