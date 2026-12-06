@@ -146,6 +146,10 @@ acceso mediante sesión autenticada y roles.
 
 Este código identifica el proyecto para su proceso de verificación académica.
 
+## Sitio publicado
+
+https://gestion-cuentas-por-pagar.vercel.app/
+
 ## Autora
 
 **Jeymi Turcios**
