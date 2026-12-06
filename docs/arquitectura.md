@@ -34,7 +34,7 @@ C4Container
   Person(analista, "Analista contable")
 
   System_Boundary(cxp, "Sistema de Cuentas por Pagar") {
-    Container(web, "Aplicación web", "HTML, CSS y JS sin build; PWA en Vercel", "Landing pública, login y portal privado (ADR-006)")
+    Container(web, "Aplicación web", "HTML, CSS y JS sin build; PWA en Vercel", "Login en la raíz y portal privado (ADR-006)")
     Container(api, "API", "Node.js + Express en Vercel", "Aplica las reglas de negocio y expone /api/...")
     Container(auth, "Autenticación", "Supabase Auth", "Correo y contraseña; emite el token de sesión (ADR-004)")
     ContainerDb(db, "Base de datos", "PostgreSQL en Supabase", "Empresas, proveedores, facturas, pagos y auditoría, con RLS")
@@ -91,6 +91,6 @@ C4Component
 | API | Publicada en Vercel: proveedores, empresas, sesión, config y healthcheck |
 | Base de datos | Esquema, CAI por proveedor, RLS y usuarios de Supabase Auth (migraciones 01 a 04) |
 | Autenticación | Supabase Auth con correo y contraseña (ADR-004) |
-| Aplicación web | Publicada en Vercel: landing, login, portal de proveedores, PWA y 404 (ADR-006) |
+| Aplicación web | Publicada en Vercel: login en `/` (`/login` redirige ahí), portal de proveedores, PWA y 404 (ADR-006) |
 | Archivos | Planificado (tabla `adjuntos` lista) |
 | Tipo de cambio del BCH | Planificado: autocompletado y editable |

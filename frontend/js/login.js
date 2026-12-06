@@ -58,6 +58,8 @@
         return;
       }
 
+      // Sesión nueva, datos nuevos: no se hereda la copia sin conexión de otra cuenta.
+      if ('caches' in window) await caches.delete('cxp-datos-v1').catch(function () { /* nada que borrar */ });
       window.location.replace('/admin');
     } catch (e) {
       mostrarError('No se pudo conectar. Revise su conexión e intente de nuevo.');
