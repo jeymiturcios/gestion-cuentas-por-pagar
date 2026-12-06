@@ -13,8 +13,19 @@ const app = express();
 
 app.disable('x-powered-by');
 
+// El frontend y la API viven en el mismo dominio, asi que el navegador no necesita CORS.
+// Solo se autoriza a otro origen si se declara en ORIGENES_PERMITIDOS (separados por coma),
+// por ejemplo un frontend de desarrollo en otro puerto.
+function origenesPermitidos() {
+  return (process.env.ORIGENES_PERMITIDOS || '')
+    .split(',')
+    .map((origen) => origen.trim())
+    .filter(Boolean);
+}
 
-app.use(cors());
+app.use(cors({
+  origin: (origen, responder) => responder(null, origenesPermitidos().includes(origen))
+}));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
