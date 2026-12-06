@@ -2,6 +2,9 @@
   "framework": null,
   "outputDirectory": "frontend",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/login", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" }
   ],
@@ -25,7 +28,7 @@
       ]
     },
     {
-      "source": "/(admin|login)",
+      "source": "/admin",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
       ]

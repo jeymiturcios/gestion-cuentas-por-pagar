@@ -926,26 +926,6 @@ svg {
   background: #fff;
 }
 
-.login-volver {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  align-self: flex-start;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--tinta-2);
-  text-decoration: none;
-}
-
-.login-volver svg {
-  width: 18px;
-  height: 18px;
-}
-
-.login-volver:hover {
-  color: var(--tinta);
-}
-
 .login-caja {
   width: 100%;
   max-width: 25rem;

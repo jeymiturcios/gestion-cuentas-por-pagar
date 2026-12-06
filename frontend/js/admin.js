@@ -11,7 +11,7 @@
   // ---------- 1. Sin sesión no se muestra nada ----------
 
   function irAlLogin() {
-    window.location.replace('/login');
+    window.location.replace('/');
   }
 
   function falloDeCarga(texto) {

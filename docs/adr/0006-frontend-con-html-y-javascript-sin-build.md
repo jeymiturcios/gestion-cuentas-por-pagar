@@ -4,6 +4,10 @@
 **Fecha:** 06/12/2026
 **Reemplaza en parte:** el contenedor "Aplicación web (React, PWA)" del C4 original
 
+> **Actualización (06/12/2026):** se quitó la página de presentación. El login
+> ahora vive en `/` (`index.html`) y `/login` redirige ahí con un 308. La
+> decisión de este ADR no cambia; solo las rutas que se mencionan abajo.
+
 ## Contexto
 
 El C4 planificó la aplicación web con React. Al construir la sección 8 del curso

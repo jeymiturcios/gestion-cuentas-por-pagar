@@ -1,4 +1,4 @@
-// Sesion compartida por /login y /admin.
+// Sesion compartida por / (inicio de sesion) y /admin.
 // La URL y la llave publica de Supabase llegan desde la API (/api/config),
 // asi no quedan escritas en el repositorio y cambian por ambiente.
 (function () {
