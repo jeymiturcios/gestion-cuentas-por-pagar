@@ -3,55 +3,302 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cuentas por Pagar | Proveedores, facturas y pagos en un solo lugar</title>
-  <meta name="description" content="Sistema de gestion de cuentas por pagar: registra proveedores, facturas con CAI y pagos, y conoce que vence esta semana.">
-  <meta name="theme-color" content="#1f4e79">
+  <title>Cuentas por Pagar · Control de proveedores, facturas y pagos</title>
+  <meta name="description" content="Plataforma para gestionar proveedores, facturas con CAI y pagos de dos empresas: saldos claros, alertas de vencimiento y registro de cada cambio.">
+  <meta name="theme-color" content="#0f2240">
   <meta name="learn-verification" content="LEARN-CAP-1DDC923F">
+  <link rel="canonical" href="https://gestion-cuentas-por-pagar.vercel.app/">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://DOMINIO/">
-  <meta property="og:title" content="Cuentas por Pagar">
-  <meta property="og:description" content="Proveedores, facturas y pagos en un solo lugar, con alertas de vencimiento.">
-  <meta property="og:image" content="https://DOMINIO/img/og-imagen.png">
+  <meta property="og:locale" content="es_HN">
+  <meta property="og:site_name" content="Cuentas por Pagar">
+  <meta property="og:url" content="https://gestion-cuentas-por-pagar.vercel.app/">
+  <meta property="og:title" content="Cuentas por Pagar · Control financiero">
+  <meta property="og:description" content="Proveedores, facturas y pagos en un solo lugar, con alertas de vencimiento y registro de cada cambio.">
+  <meta property="og:image" content="https://gestion-cuentas-por-pagar.vercel.app/img/og-imagen.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cuentas por Pagar: control financiero de proveedores, facturas y pagos">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="/iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
-  <header class="cabecera">
-    <a class="marca" href="/">Cuentas por Pagar</a>
-    <a class="boton" href="/login">Iniciar sesion</a>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <div class="contenedor barra-interior">
+      <a class="marca" href="/" aria-label="Cuentas por Pagar, inicio">
+        <span class="marca-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Cuentas por Pagar</strong>
+          <small>Gestión financiera</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#funciones">Funciones</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#seguridad">Seguridad</a>
+      </nav>
+      <a class="boton boton-primario" href="/login">Iniciar sesión</a>
+    </div>
   </header>
 
-  <main>
+  <main id="contenido">
     <section class="hero">
-      <h1>Sabe que debes, a quien y cuando vence</h1>
-      <p>Un solo lugar para los proveedores, las facturas y los pagos de las dos empresas, con aviso antes de que algo venza.</p>
-      <a class="boton boton-grande" href="/login">Entrar al sistema</a>
+      <div class="contenedor hero-interior">
+        <div class="hero-texto">
+          <p class="etiqueta">Portal financiero</p>
+          <h1>Control financiero.<br>Decisiones inteligentes.</h1>
+          <p class="hero-bajada">Proveedores, facturas y pagos de las dos empresas en un solo lugar, con saldos claros y aviso antes de cada vencimiento.</p>
+          <div class="hero-acciones">
+            <a class="boton boton-claro boton-grande" href="/login">
+              Iniciar sesión
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="boton boton-fantasma boton-grande" href="#funciones">Ver funciones</a>
+          </div>
+          <p class="hero-nota">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Acceso exclusivo para personal autorizado
+          </p>
+        </div>
+
+        <figure class="vista">
+          <div class="ventana" aria-hidden="true">
+            <div class="ventana-barra">
+              <span class="punto"></span><span class="punto"></span><span class="punto"></span>
+              <span class="ventana-url">gestion-cuentas-por-pagar.vercel.app/admin</span>
+            </div>
+            <div class="app">
+              <div class="app-menu">
+                <p class="app-menu-titulo">Menú principal</p>
+                <span class="app-item activo">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  Inicio
+                </span>
+                <span class="app-item">
+                  <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+                  Proveedores
+                </span>
+                <span class="app-item">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                  Facturas
+                </span>
+                <span class="app-item">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+                  Pagos
+                </span>
+                <span class="app-item">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  Vencimientos
+                </span>
+                <span class="app-item">
+                  <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                  Reportes
+                </span>
+              </div>
+
+              <div class="app-cuerpo">
+                <div class="app-encabezado">
+                  <div>
+                    <p class="app-titulo">Resumen financiero</p>
+                    <p class="app-sub">Diciembre 2026 · Empresa Demo Norte</p>
+                  </div>
+                  <span class="chip">HNL</span>
+                </div>
+
+                <div class="kpis">
+                  <div class="kpi">
+                    <span class="kpi-nombre">Total por pagar</span>
+                    <strong class="kpi-valor azul">L 74,700.00</strong>
+                  </div>
+                  <div class="kpi">
+                    <span class="kpi-nombre">Vencidas</span>
+                    <strong class="kpi-valor rojo">L 18,200.00</strong>
+                  </div>
+                  <div class="kpi">
+                    <span class="kpi-nombre">Próximos vencimientos</span>
+                    <strong class="kpi-valor naranja">L 24,500.00</strong>
+                  </div>
+                  <div class="kpi">
+                    <span class="kpi-nombre">Pagado este mes</span>
+                    <strong class="kpi-valor verde">L 8,500.00</strong>
+                  </div>
+                </div>
+
+                <div class="distribucion">
+                  <div class="distribucion-barra">
+                    <span class="seg seg-azul" style="width: 42.8%"></span>
+                    <span class="seg seg-naranja" style="width: 32.8%"></span>
+                    <span class="seg seg-rojo" style="width: 24.4%"></span>
+                  </div>
+                  <div class="distribucion-leyenda">
+                    <span><i class="seg-azul"></i>Pendientes L 32,000</span>
+                    <span><i class="seg-naranja"></i>Por vencer L 24,500</span>
+                    <span><i class="seg-rojo"></i>Vencidas L 18,200</span>
+                  </div>
+                </div>
+
+                <div class="app-tarjeta">
+                  <div class="app-tarjeta-encabezado">
+                    <p>Facturas recientes</p>
+                    <span>Ver todas</span>
+                  </div>
+                  <ul class="facturas">
+                    <li>
+                      <div><b>Distribuidora Técnica</b><small>FAC-00128 · vence 08 dic.</small></div>
+                      <div class="factura-monto"><span class="pill pill-naranja">Por vencer</span><b>L 24,500.00</b></div>
+                    </li>
+                    <li>
+                      <div><b>Soluciones de Red</b><small>FAC-00129 · venció 03 dic.</small></div>
+                      <div class="factura-monto"><span class="pill pill-rojo">Vencida</span><b>L 18,200.00</b></div>
+                    </li>
+                    <li>
+                      <div><b>Suministros del Norte</b><small>FAC-00130 · vence 18 dic.</small></div>
+                      <div class="factura-monto"><span class="pill pill-azul">Pendiente</span><b>L 32,000.00</b></div>
+                    </li>
+                    <li>
+                      <div><b>Servicios Industriales</b><small>FAC-00131 · pagada 01 dic.</small></div>
+                      <div class="factura-monto"><span class="pill pill-verde">Pagada</span><b>L 8,500.00</b></div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Vista previa con datos ficticios</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <section class="funciones">
-      <article>
-        <h2>Proveedores</h2>
-        <p>RTN, datos de contacto y CAI vigente, con alerta antes de que venza.</p>
-      </article>
-      <article>
-        <h2>Facturas</h2>
-        <p>ISV, moneda y tipo de cambio del BCH, sin alterar el historico.</p>
-      </article>
-      <article>
-        <h2>Pagos</h2>
-        <p>Abonos parciales y un solo cheque para varias facturas, con registro de quien hizo cada cambio.</p>
-      </article>
+    <section class="seccion" id="funciones">
+      <div class="contenedor">
+        <div class="seccion-encabezado">
+          <p class="etiqueta etiqueta-oscura">Funciones</p>
+          <h2>Todo el ciclo de una cuenta por pagar</h2>
+          <p>Desde que llega la factura del proveedor hasta que queda pagada, con cada paso registrado.</p>
+        </div>
+
+        <div class="funciones">
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
+            <h3>Proveedores</h3>
+            <p>RTN, datos de contacto y CAI vigente de cada proveedor, con aviso antes de que el CAI venza.</p>
+          </article>
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+            <h3>Facturas</h3>
+            <p>ISV editable, moneda y tipo de cambio del Banco Central guardado con cada factura, sin alterar el histórico.</p>
+          </article>
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
+            <h3>Pagos y abonos</h3>
+            <p>Abonos parciales y un solo cheque o transferencia aplicado a varias facturas a la vez.</p>
+          </article>
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v3"/></svg></span>
+            <h3>Vencimientos</h3>
+            <p>Qué vence esta semana y qué ya está vencido, por proveedor y por empresa.</p>
+          </article>
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></span>
+            <h3>Dos empresas</h3>
+            <p>Cada factura queda en la empresa a la que fue emitida y se cambia de empresa con un clic.</p>
+          </article>
+          <article class="funcion">
+            <span class="funcion-icono"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h3>Historial de cambios</h3>
+            <p>Quién registró o corrigió cada factura y cada pago, y en qué momento.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion-gris" id="como-funciona">
+      <div class="contenedor">
+        <div class="seccion-encabezado">
+          <p class="etiqueta etiqueta-oscura">Cómo funciona</p>
+          <h2>Tres pasos, un saldo siempre al día</h2>
+        </div>
+
+        <ol class="pasos">
+          <li class="paso">
+            <span class="paso-numero">1</span>
+            <h3>Se registra el proveedor</h3>
+            <p>Una sola vez, con su RTN y su CAI. Las facturas lo toman de ahí.</p>
+          </li>
+          <li class="paso">
+            <span class="paso-numero">2</span>
+            <h3>Se captura la factura</h3>
+            <p>Con su número, ISV, moneda y fecha de vencimiento.</p>
+          </li>
+          <li class="paso">
+            <span class="paso-numero">3</span>
+            <h3>Se aplica el pago</h3>
+            <p>A una o varias facturas. El saldo del proveedor se actualiza solo.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seccion seccion-oscura" id="seguridad">
+      <div class="contenedor">
+        <div class="seccion-encabezado">
+          <p class="etiqueta">Seguridad</p>
+          <h2>La información financiera, solo para quien corresponde</h2>
+        </div>
+
+        <div class="garantias">
+          <div class="garantia">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <div>
+              <h3>Acceso con cuenta autorizada</h3>
+              <p>Sin sesión no se ve ningún dato: ni proveedores, ni montos, ni facturas.</p>
+            </div>
+          </div>
+          <div class="garantia">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div>
+              <h3>Cada usuaria ve sus empresas</h3>
+              <p>La base de datos solo entrega la información de las empresas asignadas.</p>
+            </div>
+          </div>
+          <div class="garantia">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <div>
+              <h3>Conexión cifrada</h3>
+              <p>Todo el tráfico viaja por HTTPS, con cabeceras de seguridad en cada respuesta.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion cierre">
+      <div class="contenedor cierre-interior">
+        <h2>Su equipo ya puede entrar</h2>
+        <p>Use la cuenta que le asignó el área de finanzas.</p>
+        <a class="boton boton-primario boton-grande" href="/login">
+          Iniciar sesión
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
     </section>
   </main>
 
   <footer class="pie">
-    <p>Proyecto academico · Ingenieria de Software II · Datos de demostracion ficticios</p>
+    <div class="contenedor pie-interior">
+      <p>© 2026 · Proyecto académico de Ingeniería de Software II</p>
+      <p>Diseñado y desarrollado por <strong>Josselyn Turcios</strong></p>
+      <p class="pie-nota">Los datos que se muestran son ficticios.</p>
+    </div>
   </footer>
 </body>
 </html>

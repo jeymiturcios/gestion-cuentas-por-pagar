@@ -148,7 +148,7 @@ Este código identifica el proyecto para su proceso de verificación académica.
 
 ## Sitio publicado
 
-https://gestion-cuentas-por-pagar-backend.vercel.app/ 
+https://gestion-cuentas-por-pagar.vercel.app/
 
 ## Autora
 

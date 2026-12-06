@@ -3,16 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pagina no encontrada | Cuentas por Pagar</title>
+  <title>Página no encontrada · Cuentas por Pagar</title>
+  <meta name="description" content="La página que busca no existe en Cuentas por Pagar. Vuelva al inicio o inicie sesión.">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/iconos/favicon-32.png" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#0f2240">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
-  <main class="hero">
-    <h1>Esta pagina no existe</h1>
-    <p>Revisa la direccion o volve al inicio.</p>
-    <a class="boton boton-grande" href="/">Ir al inicio</a>
+  <header class="barra">
+    <div class="contenedor barra-interior">
+      <a class="marca" href="/" aria-label="Cuentas por Pagar, inicio">
+        <span class="marca-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Cuentas por Pagar</strong>
+          <small>Gestión financiera</small>
+        </span>
+      </a>
+      <a class="boton boton-primario" href="/login">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <main class="hero error">
+    <div class="contenedor">
+      <p class="error-codigo">404</p>
+      <h1>Esta página no existe</h1>
+      <p>Puede que la dirección esté mal escrita o que la página se haya movido.</p>
+      <a class="boton boton-claro boton-grande" href="/">
+        Volver al inicio
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
   </main>
 </body>
 </html>
