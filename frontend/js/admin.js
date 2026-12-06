@@ -3,7 +3,10 @@
   const CLAVE_EMPRESA = 'cxp.empresa';
   const DIAS_AVISO_CAI = 30; // Pendiente de confirmar con la cliente.
 
+  const CACHE_DATOS = 'cxp-datos-v1'; // el mismo nombre que usa sw.js (ADR-007)
+
   const formatoFecha = new Intl.DateTimeFormat('es-HN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const formatoFechaHora = new Intl.DateTimeFormat('es-HN', { dateStyle: 'medium', timeStyle: 'short' });
 
   let sesion = null;
   let proveedores = [];
@@ -12,6 +15,25 @@
 
   function irAlLogin() {
     window.location.replace('/');
+  }
+
+  // Los datos guardados para leer sin conexión no deben quedar en el
+  // dispositivo cuando la sesión termina.
+  function borrarDatosGuardados() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.delete(CACHE_DATOS).catch(function () { /* sin caché que borrar */ });
+  }
+
+  // Si la respuesta vino de la copia guardada, sw.js le pone X-Guardado-En.
+  function avisoSinConexion(guardadoEn) {
+    const aviso = $('aviso-sin-conexion');
+    if (guardadoEn) {
+      aviso.textContent = 'Sin conexión: mostrando datos guardados el ' +
+        formatoFechaHora.format(new Date(guardadoEn)) + '. Solo lectura.';
+      aviso.hidden = false;
+    } else if (navigator.onLine) {
+      aviso.hidden = true;
+    }
   }
 
   function falloDeCarga(texto) {
@@ -44,12 +66,14 @@
     });
 
     if (respuesta.status === 401) {
+      await borrarDatosGuardados();
       await window.Sesion.cerrarSesion();
       irAlLogin();
       throw new Error('Sesion vencida');
     }
 
     if (!respuesta.ok) throw new Error('La API respondio ' + respuesta.status);
+    avisoSinConexion(respuesta.headers.get('X-Guardado-En'));
     return respuesta.json();
   }
 
@@ -98,8 +122,19 @@
 
   $('boton-salir').addEventListener('click', async function () {
     localStorage.removeItem(CLAVE_EMPRESA);
+    await borrarDatosGuardados();
     await window.Sesion.cerrarSesion();
     window.location.replace('/');
+  });
+
+  // Al volver la conexión se piden los datos frescos y el aviso desaparece.
+  window.addEventListener('online', cargarProveedores);
+  window.addEventListener('offline', function () {
+    const aviso = $('aviso-sin-conexion');
+    if (aviso.hidden) {
+      aviso.textContent = 'Sin conexión: lo que ve puede no estar al día. Solo lectura.';
+      aviso.hidden = false;
+    }
   });
 
   await cargarProveedores();

@@ -882,6 +882,15 @@ svg {
   color: #991b1b;
 }
 
+/* Sin conexión: el portal muestra la última copia guardada, solo lectura */
+.aviso-offline {
+  margin: 0 0 1rem;
+  border: 1px solid #fed7aa;
+  background: var(--naranja-suave);
+  color: var(--naranja-texto);
+  font-weight: 500;
+}
+
 .noscript {
   margin: 1rem;
   text-align: center;
