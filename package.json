@@ -3,6 +3,6 @@
   "private": true,
   "description": "Raiz del repo: solo para el deploy en Vercel. Las dependencias de la API viven en backend/package.json.",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   }
 }
