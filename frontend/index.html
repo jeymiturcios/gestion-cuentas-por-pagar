@@ -135,9 +135,9 @@
 
                 <div class="distribucion">
                   <div class="distribucion-barra">
-                    <span class="seg seg-azul" style="width: 42.8%"></span>
-                    <span class="seg seg-naranja" style="width: 32.8%"></span>
-                    <span class="seg seg-rojo" style="width: 24.4%"></span>
+                    <span class="seg seg-azul seg-pendientes"></span>
+                    <span class="seg seg-naranja seg-por-vencer"></span>
+                    <span class="seg seg-rojo seg-vencidas"></span>
                   </div>
                   <div class="distribucion-leyenda">
                     <span><i class="seg-azul"></i>Pendientes L 32,000</span>
@@ -300,5 +300,7 @@
       <p class="pie-nota">Los datos que se muestran son ficticios.</p>
     </div>
   </footer>
+
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
 </body>
 </html>

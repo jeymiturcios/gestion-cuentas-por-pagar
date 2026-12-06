@@ -34,8 +34,9 @@ C4Container
   Person(analista, "Analista contable")
 
   System_Boundary(cxp, "Sistema de Cuentas por Pagar") {
-    Container(web, "Aplicación web", "React, PWA en Vercel", "Pantallas de proveedores, facturas, pagos y reportes")
-    Container(api, "API", "Node.js + Express", "Aplica las reglas de negocio y expone /api/...")
+    Container(web, "Aplicación web", "HTML, CSS y JS sin build; PWA en Vercel", "Landing pública, login y portal privado (ADR-006)")
+    Container(api, "API", "Node.js + Express en Vercel", "Aplica las reglas de negocio y expone /api/...")
+    Container(auth, "Autenticación", "Supabase Auth", "Correo y contraseña; emite el token de sesión (ADR-004)")
     ContainerDb(db, "Base de datos", "PostgreSQL en Supabase", "Empresas, proveedores, facturas, pagos y auditoría, con RLS")
     Container(storage, "Archivos", "Supabase Storage", "Adjuntos privados de facturas: PDF, JPG o PNG hasta 10 MB")
   }
@@ -44,7 +45,9 @@ C4Container
 
   Rel(gerente, web, "Usa", "HTTPS")
   Rel(analista, web, "Usa", "HTTPS")
-  Rel(web, api, "Llama", "JSON/HTTPS")
+  Rel(web, auth, "Inicia y cierra sesión", "supabase-js/HTTPS")
+  Rel(web, api, "Llama con el token", "JSON/HTTPS")
+  Rel(api, auth, "Valida el token", "supabase-js")
   Rel(api, db, "Lee y escribe", "supabase-js")
   Rel(api, storage, "Sube adjuntos y genera enlaces temporales", "supabase-js")
   Rel(api, bch, "Obtiene el tipo de cambio del día", "HTTPS")
@@ -59,17 +62,25 @@ C4Component
   title Nivel 3 · Componentes de la API
 
   Container_Boundary(api, "API (Node.js + Express)") {
-    Component(app, "app.js", "Express", "Arma la app: JSON, CORS, /api/health y 404")
-    Component(rutas, "proveedores.rutas.js", "Express Router", "Traduce HTTP: lee la petición y responde 201/400/404/500")
+    Component(app, "app.js", "Express", "Arma la app: JSON, /api/health, /api/config, 404 y manejador de errores")
+    Component(sesion, "verificarSesion.js", "Middleware", "Exige el token y carga las empresas de la usuaria (401)")
+    Component(rutas, "proveedores.rutas.js", "Express Router", "Traduce HTTP: valida, revisa acceso a la empresa y responde 201/400/403/404/500")
     Component(servicio, "proveedores.servicio.js", "Módulo JS", "Reglas del negocio: validarProveedor y consultas")
+    Component(rutasEmp, "empresas.rutas.js", "Express Router", "Lista las empresas de la usuaria")
+    Component(servicioEmp, "empresas.servicio.js", "Módulo JS", "Consulta solo las empresas de la membresía")
     Component(cliente, "supabase.js", "supabase-js", "Cliente único configurado con variables de entorno")
   }
 
   ContainerDb(db, "Base de datos", "PostgreSQL en Supabase")
 
-  Rel(app, rutas, "Monta en /api/proveedores")
+  Rel(app, sesion, "Antes de /api/proveedores y /api/empresas")
+  Rel(sesion, rutas, "Pasa la petición con req.usuario")
+  Rel(sesion, rutasEmp, "Pasa la petición con req.usuario")
   Rel(rutas, servicio, "Llama")
+  Rel(rutasEmp, servicioEmp, "Llama")
   Rel(servicio, cliente, "Usa")
+  Rel(servicioEmp, cliente, "Usa")
+  Rel(sesion, cliente, "Valida el token y lee membresías")
   Rel(cliente, db, "Consulta", "HTTPS")
 ```
 
@@ -77,8 +88,9 @@ C4Component
 
 | Contenedor | Estado |
 |---|---|
-| API | En desarrollo: módulo de proveedores terminado |
-| Base de datos | Esquema creado (migraciones 01 y 02) |
-| Aplicación web | Planificada |
+| API | Publicada en Vercel: proveedores, empresas, sesión, config y healthcheck |
+| Base de datos | Esquema, CAI por proveedor, RLS y usuarios de Supabase Auth (migraciones 01 a 04) |
+| Autenticación | Supabase Auth con correo y contraseña (ADR-004) |
+| Aplicación web | Publicada en Vercel: landing, login, portal de proveedores, PWA y 404 (ADR-006) |
 | Archivos | Planificado (tabla `adjuntos` lista) |
 | Tipo de cambio del BCH | Planificado: autocompletado y editable |
