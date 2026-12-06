@@ -50,18 +50,30 @@ self.addEventListener('activate', function (evento) {
   );
 });
 
+// Guardar en la caché es trabajo en segundo plano: se entrega a evento.waitUntil()
+// para que el navegador no apague el service worker antes de terminar y para que
+// la promesa nunca quede suelta.
+function guardarEnCache(evento, nombreCache, peticion, copia) {
+  evento.waitUntil(
+    caches.open(nombreCache)
+      .then(function (cache) { return cache.put(peticion, copia); })
+      .catch(function () { /* sin espacio o sin permiso: se sigue sin copia */ })
+  );
+}
+
 // Guarda una copia de la respuesta con la fecha en que se obtuvo.
-function guardarConFecha(peticion, respuesta) {
-  return respuesta.clone().blob().then(function (cuerpo) {
-    const cabeceras = new Headers(respuesta.headers);
-    cabeceras.set('X-Guardado-En', new Date().toISOString());
-    const copia = new Response(cuerpo, {
-      status: respuesta.status,
-      statusText: respuesta.statusText,
-      headers: cabeceras
-    });
-    return caches.open(CACHE_DATOS).then(function (cache) { return cache.put(peticion, copia); });
-  });
+function guardarConFecha(evento, peticion, respuesta) {
+  evento.waitUntil(
+    respuesta.blob().then(function (cuerpo) {
+      const cabeceras = new Headers(respuesta.headers);
+      cabeceras.set('X-Guardado-En', new Date().toISOString());
+      guardarEnCache(evento, CACHE_DATOS, peticion, new Response(cuerpo, {
+        status: respuesta.status,
+        statusText: respuesta.statusText,
+        headers: cabeceras
+      }));
+    })
+  );
 }
 
 function sinConexion() {
@@ -72,10 +84,10 @@ function sinConexion() {
 }
 
 // Datos: primero la red; sin red, la ultima copia guardada (con su fecha).
-function leerDatos(peticion) {
+function leerDatos(evento, peticion) {
   return fetch(peticion)
     .then(function (respuesta) {
-      if (respuesta.ok) guardarConFecha(peticion, respuesta);
+      if (respuesta.ok) guardarConFecha(evento, peticion, respuesta.clone());
       return respuesta;
     })
     .catch(function () {
@@ -94,7 +106,7 @@ self.addEventListener('fetch', function (evento) {
   if (peticion.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
-    if (API_DE_LECTURA.indexOf(url.pathname) !== -1) evento.respondWith(leerDatos(peticion));
+    if (API_DE_LECTURA.indexOf(url.pathname) !== -1) evento.respondWith(leerDatos(evento, peticion));
     return; // /api/health y cualquier otra ruta: solo red
   }
 
@@ -103,8 +115,7 @@ self.addEventListener('fetch', function (evento) {
     evento.respondWith(
       fetch(peticion)
         .then(function (respuesta) {
-          const copia = respuesta.clone();
-          if (respuesta.ok) caches.open(CACHE_SITIO).then(function (cache) { cache.put(peticion, copia); });
+          if (respuesta.ok) guardarEnCache(evento, CACHE_SITIO, peticion, respuesta.clone());
           return respuesta;
         })
         .catch(function () {
@@ -121,13 +132,12 @@ self.addEventListener('fetch', function (evento) {
     caches.match(peticion).then(function (guardada) {
       const deRed = fetch(peticion)
         .then(function (respuesta) {
-          if (respuesta.ok) {
-            const copia = respuesta.clone();
-            caches.open(CACHE_SITIO).then(function (cache) { cache.put(peticion, copia); });
-          }
+          if (respuesta.ok) guardarEnCache(evento, CACHE_SITIO, peticion, respuesta.clone());
           return respuesta;
         })
         .catch(function () { return guardada; });
+      // Si ya se respondio con la copia, la actualizacion sigue en segundo plano.
+      evento.waitUntil(deRed);
       return guardada || deRed;
     })
   );
