@@ -31,3 +31,11 @@ describe('Rutas no existentes', () => {
     expect(respuesta.body.error).toBe('Ruta no encontrada');
   });
 });
+
+describe('Cabeceras de seguridad', () => {
+  it('no revela la tecnologia del servidor', async () => {
+    const respuesta = await request(app).get('/api/health');
+
+    expect(respuesta.headers['x-powered-by']).toBeUndefined();
+  });
+});

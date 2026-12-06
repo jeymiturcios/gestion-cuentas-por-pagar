@@ -10,6 +10,9 @@ const NOMBRE_SERVICIO = 'cuentas-por-pagar-api';
 
 const app = express();
 
+app.disable('x-powered-by');
+
+
 app.use(cors());
 app.use(express.json());
 
