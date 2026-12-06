@@ -29,7 +29,7 @@
     const aviso = $('aviso-sin-conexion');
     if (guardadoEn) {
       aviso.textContent = 'Sin conexión: mostrando datos guardados el ' +
-        formatoFechaHora.format(new Date(guardadoEn)) + '. Solo lectura.';
+        formatoFechaHora.format(new Date(guardadoEn)) + ' · Solo lectura';
       aviso.hidden = false;
     } else if (navigator.onLine) {
       aviso.hidden = true;
