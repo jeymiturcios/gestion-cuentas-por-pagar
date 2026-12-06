@@ -5,7 +5,7 @@
   "description": "Proveedores, facturas y pagos en un solo lugar, con alertas de vencimiento.",
   "lang": "es",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
