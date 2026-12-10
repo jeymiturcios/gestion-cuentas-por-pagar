@@ -873,6 +873,28 @@ body > .error:first-child {
   white-space: nowrap;
 }
 
+/* Una factura anulada no se borra: sigue en la lista, en gris y tachada */
+.fila-anulada .celda-principal,
+.fila-anulada .celda-secundaria {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.boton-chico {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.boton-peligro {
+  border-color: var(--rojo);
+  background: var(--rojo);
+  color: #fff;
+}
+
+.boton-peligro:hover {
+  background: #b91c1c;
+}
+
 .filtros {
   display: flex;
   flex-wrap: wrap;

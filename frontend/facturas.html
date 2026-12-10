@@ -65,6 +65,7 @@
               <option value="PARCIAL">Parcial</option>
               <option value="VENCIDA">Vencida</option>
               <option value="PAGADA">Pagada</option>
+              <option value="ANULADA">Anulada</option>
             </select>
           </label>
         </div>
@@ -80,6 +81,7 @@
                 <th scope="col">Total</th>
                 <th scope="col">Saldo</th>
                 <th scope="col">Estado</th>
+                <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
               </tr>
             </thead>
             <tbody id="cuerpo-tabla"></tbody>
@@ -162,12 +164,33 @@
     </form>
   </dialog>
 
+  <dialog id="dialogo-anular" class="dialogo" aria-labelledby="titulo-dialogo-anular">
+    <form id="formulario-anular" class="dialogo-formulario">
+      <h2 id="titulo-dialogo-anular">Anular factura</h2>
+      <p id="anular-detalle" class="portal-sub"></p>
+      <p class="alerta alerta-aviso">La factura no se borra: queda en la lista como "Anulada", con el motivo y quién la anuló.</p>
+
+      <div class="campo">
+        <label for="campo-motivo-anulacion">Motivo de la anulación</label>
+        <textarea id="campo-motivo-anulacion" rows="3" maxlength="500" required></textarea>
+      </div>
+
+      <p id="error-anular" class="alerta alerta-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button id="boton-cancelar-anular" class="boton boton-borde" type="button">Cancelar</button>
+        <button id="boton-confirmar-anular" class="boton boton-peligro" type="submit">Anular factura</button>
+      </div>
+    </form>
+  </dialog>
+
   <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
   <script src="/js/marco.js"></script>
   <script src="/vendor/supabase-2.119.2.js"></script>
   <script src="/js/sesion.js"></script>
   <script src="/js/portal.js"></script>
   <script src="/js/formulario-factura.js"></script>
+  <script src="/js/anular-factura.js"></script>
   <script src="/js/facturas.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
 </body>

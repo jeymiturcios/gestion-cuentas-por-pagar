@@ -2,6 +2,7 @@ const request = require('supertest');
 
 jest.mock('../src/supabase', () => ({
   from: jest.fn(),
+  rpc: jest.fn(),
   auth: { getUser: jest.fn() }
 }));
 
@@ -16,13 +17,24 @@ let respuestas;
 let filaInsertada;
 let filtros;
 
+// Como la base real: si se piden columnas sueltas, solo devuelve esas.
+function soloColumnas(resultado, columnas) {
+  if (!columnas || columnas.includes('*') || !Array.isArray(resultado.data)) return resultado;
+  const pedidas = columnas.split(',').map((c) => c.trim());
+  const data = resultado.data.map((fila) =>
+    Object.fromEntries(pedidas.filter((c) => c in fila).map((c) => [c, fila[c]]))
+  );
+  return { ...resultado, data };
+}
+
 function consulta(tabla) {
   const resultado = respuestas[tabla];
+  let columnas;
   const q = {
-    select: () => q,
+    select: (pedidas) => { columnas = pedidas; return q; },
     eq: (columna, valor) => { filtros.push([tabla, columna, valor]); return q; },
     insert: (fila) => { filaInsertada = fila; return q; },
-    in: () => Promise.resolve(resultado),
+    in: () => Promise.resolve(soloColumnas(resultado, columnas)),
     order: () => Promise.resolve(resultado),
     single: () => Promise.resolve(resultado),
     maybeSingle: () => Promise.resolve(resultado)
@@ -67,6 +79,8 @@ beforeEach(() => {
   filtros = [];
 
   supabase.from.mockReset();
+  supabase.rpc.mockReset();
+  supabase.rpc.mockResolvedValue({ data: 'OK', error: null });
   supabase.auth.getUser.mockReset();
   supabase.auth.getUser.mockResolvedValue({
     data: { user: { id: 'usuaria-1', email: 'analista.demo@example.com' } },
@@ -149,6 +163,42 @@ describe('GET /api/facturas', () => {
       id: 'f1', proveedor: 'Cables Demo', pagado: 2000, saldo: 2600, estado: 'PARCIAL'
     });
     expect(respuesta.body[0].proveedores).toBeUndefined();
+  });
+
+  // Regla de la cliente: saldo = total + recargos - pagos - notas de crédito.
+  // 11,500 + 200 - 5,000 - 1,000 = 5,700. La base manda los montos como texto.
+  it('devuelve como números los recargos y las notas de crédito que calcula la vista', async () => {
+    respuestas.facturas = { data: [{ id: 'f1', total: 11500 }], error: null };
+    respuestas.facturas_saldo = {
+      data: [{
+        id: 'f1', pagado: '5000.00', recargos: '200.00', notas_credito: '1000.00',
+        saldo: '5700.00', estado_calculado: 'PARCIAL'
+      }],
+      error: null
+    };
+
+    const respuesta = await request(app).get('/api/facturas?empresa_id=empresa-1').set(SESION);
+
+    expect(respuesta.body[0]).toMatchObject({
+      pagado: 5000, recargos: 200, notas_credito: 1000, saldo: 5700, estado: 'PARCIAL'
+    });
+  });
+
+  it('muestra la factura anulada, pero no entre las que tienen saldo', async () => {
+    respuestas.facturas = { data: [{ id: 'f1' }, { id: 'f2' }], error: null };
+    respuestas.facturas_saldo = {
+      data: [
+        { id: 'f1', pagado: 0, recargos: 0, notas_credito: 0, saldo: 0, estado_calculado: 'ANULADA' },
+        { id: 'f2', pagado: 0, recargos: 0, notas_credito: 0, saldo: 920, estado_calculado: 'VENCIDA' }
+      ],
+      error: null
+    };
+
+    const todas = await request(app).get('/api/facturas?empresa_id=empresa-1').set(SESION);
+    const conSaldo = await request(app).get('/api/facturas?empresa_id=empresa-1&con_saldo=true').set(SESION);
+
+    expect(todas.body.map((f) => f.estado)).toEqual(['ANULADA', 'VENCIDA']);
+    expect(conSaldo.body.map((f) => f.id)).toEqual(['f2']);
   });
 
   it('con con_saldo=true deja fuera las facturas pagadas y filtra por proveedor', async () => {
@@ -320,5 +370,77 @@ describe('POST /api/facturas', () => {
 
     expect(respuesta.statusCode).toBe(500);
     expect(respuesta.body.error).toBe('No se pudo registrar la factura');
+  });
+});
+
+describe('POST /api/facturas/:id/anular', () => {
+  const RUTA = '/api/facturas/factura-1/anular';
+  const anulacion = { empresa_id: 'empresa-1', motivo: 'Factura duplicada' };
+
+  it('anula con la usuaria de la sesión, no con la que mande el navegador', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION)
+      .send({ ...anulacion, usuario_id: 'otra-usuaria' });
+
+    expect(respuesta.statusCode).toBe(200);
+    expect(supabase.rpc).toHaveBeenCalledWith('anular_factura', {
+      p_factura_id: 'factura-1',
+      p_empresa_id: 'empresa-1',
+      p_usuario_id: 'usuaria-1',
+      p_motivo: 'Factura duplicada'
+    });
+  });
+
+  it('responde 400 sin empresa', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION).send({ motivo: 'x' });
+
+    expect(respuesta.statusCode).toBe(400);
+    expect(respuesta.body.error).toBe('La empresa es obligatoria');
+  });
+
+  it.each([undefined, '', '   ', 5])('responde 400 si el motivo es %p, sin llegar a la base', async (motivo) => {
+    const respuesta = await request(app).post(RUTA).set(SESION).send({ ...anulacion, motivo });
+
+    expect(respuesta.statusCode).toBe(400);
+    expect(respuesta.body.error).toBe('Escriba el motivo de la anulación');
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it('responde 403 en una empresa ajena, sin llegar a la base', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION)
+      .send({ ...anulacion, empresa_id: 'empresa-ajena' });
+
+    expect(respuesta.statusCode).toBe(403);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['SIN_MOTIVO', 400, 'Escriba el motivo de la anulación'],
+    ['NO_EXISTE', 404, 'La factura no existe en esta empresa'],
+    ['YA_ANULADA', 409, 'Esta factura ya está anulada'],
+    ['TIENE_MOVIMIENTOS', 409, 'Primero anule los pagos, notas de crédito y recargos de esta factura']
+  ])('si la base responde %s da %i', async (resultado, estado, mensaje) => {
+    supabase.rpc.mockResolvedValue({ data: resultado, error: null });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(estado);
+    expect(respuesta.body.error).toBe(mensaje);
+  });
+
+  it('responde 404 si el id de la factura no es válido', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { code: '22P02' } });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(404);
+  });
+
+  it('responde 500 si falla la base', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { code: 'XX000' } });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(500);
+    expect(respuesta.body.error).toBe('No se pudo anular la factura');
   });
 });

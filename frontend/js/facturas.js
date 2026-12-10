@@ -8,7 +8,8 @@
     PENDIENTE: { texto: 'Pendiente', clase: 'pill-gris' },
     PARCIAL: { texto: 'Parcial', clase: 'pill-naranja' },
     VENCIDA: { texto: 'Vencida', clase: 'pill-rojo' },
-    PAGADA: { texto: 'Pagada', clase: 'pill-verde' }
+    PAGADA: { texto: 'Pagada', clase: 'pill-verde' },
+    ANULADA: { texto: 'Anulada', clase: 'pill-gris' }
   };
 
   let facturas = [];
@@ -19,13 +20,16 @@
   $('boton-nueva-factura').addEventListener('click', function () {
     window.FormularioFactura.abrir(window.Portal.empresaActual(), proveedores);
   });
-  window.FormularioFactura.preparar({
-    alGuardar: function () { return cargar(window.Portal.empresaActual()); }
-  });
+  window.FormularioFactura.preparar({ alGuardar: recargar });
+  window.AnularFactura.preparar({ alAnular: recargar });
 
   await window.Portal.iniciar({ alCambiarEmpresa: cargar });
 
   // ---------- Datos ----------
+
+  function recargar() {
+    return cargar(window.Portal.empresaActual());
+  }
 
   async function cargar(empresa) {
     facturas = [];
@@ -118,8 +122,28 @@
     tr.appendChild(celda('Total', monto(f.total, f.moneda)));
     tr.appendChild(celda('Saldo', monto(f.saldo, f.moneda)));
     tr.appendChild(celdaDeEstado(f.estado));
+    tr.appendChild(celdaDeAcciones(f));
 
+    if (f.estado === 'ANULADA') tr.className = 'fila-anulada';
     return tr;
+  }
+
+  // Una anulada ya no se puede anular; muestra el motivo en su lugar.
+  function celdaDeAcciones(f) {
+    if (f.estado === 'ANULADA') return window.Portal.celda('Motivo', f.motivo_anulacion);
+
+    const td = document.createElement('td');
+    td.dataset.etiqueta = 'Acciones';
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton boton-borde boton-chico';
+    boton.textContent = 'Anular';
+    boton.setAttribute('aria-label', 'Anular la factura ' + f.numero_factura);
+    boton.addEventListener('click', function () {
+      window.AnularFactura.abrir(window.Portal.empresaActual(), f);
+    });
+    td.appendChild(boton);
+    return td;
   }
 
   function celdaDeEstado(estado) {
