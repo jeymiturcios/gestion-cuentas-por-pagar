@@ -13,13 +13,16 @@ Las reglas del negocio **nunca se cambian, se relajan ni se "interpretan"** sin 
 La fuente es `docs/requisitos.md`. Hoy son:
 
 - **Vencimiento** = fecha de la factura + días de crédito.
-- **ISV:** 15 % por defecto, modificable en cada factura (0 % es válido).
-- **Total** = subtotal + ISV. El servidor lo calcula; nunca se acepta el que manda el navegador.
+- **Montos de la factura:** subtotal gravado y subtotal exento por separado. **ISV** = gravado × tasa (15 % por defecto, modificable en cada factura; 0 % es válido). El exento no paga ISV.
+- **Total bruto** = gravado + exento + ISV. El servidor lo calcula; nunca se acepta el que manda el navegador.
 - **Moneda:** cada factura y cada pago en una sola moneda (lempiras o dólares). Las monedas no se suman entre sí.
 - **Tipo de cambio:** cada documento guarda la tasa del día en que se registró. Una tasa nueva no cambia documentos anteriores.
-- **CAI:** se configura una vez por proveedor (rango y fecha límite); la factura guarda una copia. El sistema avisa cuando está por vencer.
+- **CAI:** cada proveedor tiene una tabla de CAI, cada uno con su rango numérico y su fecha límite; la factura guarda una copia del que usó. Alertas con **15 y 7 días** de anticipación, en el sistema y por correo.
 - **Pagos:** se aplican por factura; un mismo cheque puede pagar varias facturas. Nunca se aplica más que el saldo.
-- **Saldo** = total − pagos aplicados (se calcula, no se guarda a mano).
+- **Recargos e intereses:** valores adicionales ligados a la factura, separados de su valor original.
+- **Notas de crédito:** ligadas a la factura original (número, fecha, motivo, importe); bajan su saldo. Nunca más que el saldo.
+- **Saldo** = total bruto + recargos − pagos − notas de crédito, sin contar lo anulado (se calcula, no se guarda a mano).
+- **Nada se borra:** facturas, pagos, notas de crédito y recargos se **anulan** y conservan su historial.
 - **Quién registra:** la Gerente y la Analista pueden registrar pagos; siempre queda constancia de quién lo hizo.
 - **Días vencidos** = fecha de corte del reporte − fecha de vencimiento.
 - **Adjuntos:** PDF, JPG o PNG, máximo 10 MB.

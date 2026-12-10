@@ -8,6 +8,8 @@ Este documento propone el sistema entero en dos fases:
 - **Fase 1 (esta entrega):** Facturas y Pagos, secciones 1 a 8.
 - **Fase 2 (siguiente etapa, se negocia con la cliente):** Inicio, Vencimientos, Reportes, Adjuntos, mantenimiento de Proveedores, Usuarios y roles, anulaciones y tipo de cambio, sección 9. La tabla 9.10 muestra dónde queda cada módulo del README.
 
+> **Actualización 10/12/2026:** la cliente respondió las consultas (decisiones 6 a 11 en `docs/requisitos.md`) y la autora decidió implementarlas. **La sección 10 manda sobre las anteriores** donde se contradicen: montos de la factura, CAI por proveedor, saldo, proveedores, anulaciones y el orden de trabajo.
+
 ## 1. Para qué (Fase 1)
 
 Cerrar el ciclo completo de una cuenta por pagar: **proveedor → factura → pago → saldo**. Con eso:
@@ -245,10 +247,62 @@ Para que ningún módulo prometido en el README se pierda:
 | Pagos | 5.3 · anulación en 9.6 | Fase 1 · Fase 2 |
 | Reportes | 9.3 | Fase 2 |
 
-### 9.11 Preguntas para la cliente
+### 9.11 Preguntas para la cliente (originales; ver sección 10 para las respondidas)
 
 1. ¿Los tramos de mora (1-30, 31-60, 61-90, +91) son los que usa hoy?
 2. ¿Los avisos de vencimiento a 7 y 30 días le sirven, o prefiere otros plazos? (También sigue pendiente confirmar los 30 días de aviso del CAI.)
 3. ¿Quién puede anular un pago o una factura?
 4. ¿Una factura con el CAI vencido se debe bloquear o solo avisar?
 5. ¿El estado de cuenta en Excel tiene que verse igual que el que usa hoy?
+
+## 10. Lo que cambió con la respuesta de la cliente (10/12/2026)
+
+### 10.1 Factura con gravado y exento
+
+- Columnas nuevas en `facturas`: `subtotal_gravado` y `subtotal_exento`. `subtotal` se mantiene como la suma de los dos, para no romper lo que ya lo lee.
+- `isv = redondeo(gravado × isv_porcentaje / 100)` y `total = gravado + exento + isv` (el "valor bruto total"). La base lo exige con restricciones `check`.
+- La tasa sigue siendo 15 % por defecto y modificable (decisión 1); lo que se "calcula automáticamente" (decisión 9) es el monto del impuesto.
+- Facturas ya guardadas: todo su subtotal pasa a gravado, que es como se calculó su ISV.
+- Migración `05_facturas_gravado_exento.sql`.
+
+### 10.2 Proveedor completo y CAI por rango
+
+- Columnas nuevas en `proveedores`: `codigo` (único por empresa), `direccion`, `limite_credito`, `plazo_credito_dias`, `codigo_pais`, `descuento_porcentaje`, `pbx`, `tipo` (`LOCAL` / `EXTRANJERO`), `categoria`, `centro_costo`, y del contacto responsable: `contacto_nombre`, `contacto_email`, `contacto_telefono`.
+- `rtn` pasa a ser el identificador fiscal: **14 dígitos si es local** (RTN); si es extranjero, texto libre (NIT u otro).
+- **Tabla `proveedor_cai`** (`proveedor_id`, `cai`, `rango_desde`, `rango_hasta`, `fecha_limite`, `activo`). Las columnas `cai*` de `proveedores` se copian ahí y después se eliminan.
+- Al registrar una factura, el servidor busca el CAI del proveedor **cuyo rango contiene el número de la factura** y copia ese CAI en la factura (ADR-003 se actualiza). Si ninguno lo contiene, avisa (no bloquea: falta confirmar si se bloquea, pregunta 4 de 9.11).
+- El `plazo_credito_dias` del proveedor llena solo los días de crédito al registrar la factura (se pueden cambiar).
+- Pantalla de Proveedores con crear y editar (antes 9.1), con pestaña o sección para su tabla de CAI.
+
+### 10.3 Alertas de CAI a 15 y 7 días
+
+- En el sistema: estados "Vence en ≤ 15 días" (naranja) y "Vence en ≤ 7 días" (rojo), con constantes `DIAS_AVISO_CAI = [15, 7]` en un solo lugar.
+- Por correo: una ruta `POST /api/tareas/avisos-cai`, protegida con un secreto, que una **tarea programada de Vercel** (*cron*) llama una vez al día. Revisa los CAI que vencen exactamente en 15 o en 7 días y manda un correo a las usuarias de la empresa. El envío usa un servicio de correo (por ejemplo Resend), **que requiere crear una cuenta y una llave: eso lo hace la autora**.
+
+### 10.4 Recargos e intereses
+
+- Tabla `recargos` (`factura_id`, `fecha`, `tipo` `INTERES` / `RECARGO`, `concepto`, `monto`, `created_by`, anulación).
+- Suben el saldo de la factura sin tocar su total original.
+
+### 10.5 Notas de crédito
+
+- Tabla `notas_credito` (`factura_id`, `numero`, `fecha`, `motivo`, `monto`, `created_by`, anulación). El número no se repite por proveedor.
+- Una nota de crédito nunca supera el saldo de la factura (misma regla que los pagos, con el mismo bloqueo `for update`).
+
+### 10.6 Saldo y anulaciones
+
+- La vista `facturas_saldo` pasa a calcular `saldo = total + recargos − pagos − notas de crédito`, sin contar lo anulado. **Es el único lugar** donde se calcula el saldo: `registrar_pago` y las notas de crédito lo leen de ahí.
+- Anulación (antes 9.6) para facturas, pagos, notas de crédito y recargos: `anulado_at`, `anulado_por`, `motivo_anulacion`. Nada se borra.
+
+### 10.7 Orden de trabajo nuevo
+
+Cada paso es un PR, que la autora revisa, sube y mergea:
+
+1. **Facturas con gravado y exento** + alertas de CAI a 15 y 7 días en el sistema (en el PR de Facturas que ya está abierto).
+2. **Saldo de un solo lugar y anulaciones** (migración con `recargos`, `notas_credito`, columnas de anulación y la vista nueva).
+3. **Pagos** (`registrar_pago` y pantalla, antes Tareas 3 y 4).
+4. **Notas de crédito y recargos** (API y pantalla dentro del detalle de la factura).
+5. **Proveedor completo y tabla de CAI** (migración, API, pantalla con crear y editar).
+6. **Alertas de CAI por correo** (necesita la cuenta del servicio de correo).
+7. Datos demo y recorrido de la sección 15.
+8. Lo demás de la sección 9 (Vencimientos, Reportes, Adjuntos, Inicio, Usuarios y roles, tipo de cambio).

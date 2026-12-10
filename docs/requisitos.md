@@ -79,3 +79,37 @@ Confirmadas por correo de la Gerente administrativa (07/11/2026 y 19/11/2026):
    cada movimiento.
 5. **Aplicación de pagos:** los abonos se aplican por factura individual, y un
    mismo cheque puede pagar dos o más facturas según si están vencidas.
+
+Confirmadas por correo de la Gerente administrativa en respuesta a las consultas
+del 04/12/2026 (recibido el 10/12/2026):
+
+6. **Corrección de registros:** los registros no se eliminan definitivamente; se
+   anulan y se conserva el historial.
+7. **Vencimiento del CAI:** alertas con 15 y 7 días de anticipación, en el
+   sistema y por correo electrónico, para pedir a tiempo la documentación
+   actualizada.
+8. **Información del proveedor:** código del proveedor, nombre o razón social,
+   RTN/NIT, dirección, correo electrónico, límite de crédito, plazo de crédito,
+   teléfono, código de país, porcentaje de descuento, número PBX, tipo
+   (local o extranjero), categoría, centro de costo y la tabla de CAI del
+   proveedor por rango numérico. Datos adicionales del contacto responsable o
+   vendedor: nombre, correo electrónico y teléfono.
+9. **Facturas con monto exento:** se ingresan por separado el subtotal gravado y
+   el subtotal exento; el impuesto de 15 % se calcula automáticamente y el valor
+   bruto total de la factura se muestra en otro campo.
+10. **Recargos por pago atrasado:** los intereses o recargos se registran como
+    valores adicionales, separados del valor original de la factura.
+11. **Notas de crédito:** se registran vinculadas a la factura original, con
+    número, fecha, motivo e importe, y se aplican al saldo pendiente,
+    actualizando automáticamente el monto por pagar. Hoy se llevan en una
+    columna de Excel con el número de la factura.
+
+Cómo se aplican en el sistema (decisión de la autora, 10/12/2026):
+
+- El impuesto se calcula solo sobre el subtotal gravado:
+  `ISV = gravado × 15 %` y `total bruto = gravado + exento + ISV`. La tasa sigue
+  siendo 15 % por defecto y modificable en cada factura (decisión 1).
+- El CAI deja de ser uno solo por proveedor (decisión 3): cada proveedor tiene
+  una tabla de CAI, cada uno con su rango y su fecha límite.
+- `saldo = total bruto + recargos − pagos − notas de crédito`, contando solo
+  los movimientos que no están anulados.
