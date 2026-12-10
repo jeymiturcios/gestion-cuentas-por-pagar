@@ -6,7 +6,7 @@
 Este documento propone el sistema entero en dos fases:
 
 - **Fase 1 (esta entrega):** Facturas y Pagos, secciones 1 a 8.
-- **Fase 2 (siguiente etapa, se negocia con la cliente):** Inicio, Vencimientos, Reportes, Adjuntos, mantenimiento de Proveedores, anulaciones y tipo de cambio, sección 9.
+- **Fase 2 (siguiente etapa, se negocia con la cliente):** Inicio, Vencimientos, Reportes, Adjuntos, mantenimiento de Proveedores, Usuarios y roles, anulaciones y tipo de cambio, sección 9. La tabla 9.10 muestra dónde queda cada módulo del README.
 
 ## 1. Para qué (Fase 1)
 
@@ -205,9 +205,18 @@ Tres reportes, cada uno con su botón **Exportar a Excel**:
 - Cada documento guarda su propia tasa (ya es así), así que cargar una tasa nueva no cambia nada anterior, como pidió la cliente.
 - La tasa se ingresa a mano una vez al día. Traerla sola del BCH queda sujeto a revisar si el BCH ofrece un servicio que se pueda consultar de forma estable; no se promete sin probarlo.
 
-### 9.8 Perfiles
+### 9.8 Usuarios y roles (`/usuarios`)
 
-Hoy la Gerente y la Analista pueden hacer lo mismo. Si la cliente quiere limitar algo (por ejemplo, que solo la Gerente anule o desactive proveedores), el rol ya está en `empresa_usuarios.rol`; se agrega a `req.usuario` en `verificarSesion` y se revisa en la ruta **(por confirmar con la cliente)**.
+Es el módulo "Usuarios y roles" del README: administrar permisos según el perfil.
+
+- **Rol en la sesión:** `verificarSesion` agrega a `req.usuario` el rol de cada empresa (`{ empresa_id, rol }`, de `empresa_usuarios.rol`). Un middleware `exigirRol('GERENTE')` protege las rutas que solo puede usar la Gerente.
+- **Pantalla solo para la Gerente** (el menú no la muestra a la Analista, y la API responde 403 aunque alguien escriba la URL):
+  - lista de las usuarias de la empresa con su rol y si están activas;
+  - **Invitar usuaria:** `POST /api/usuarios` con correo, nombre y rol. El backend usa `supabase.auth.admin.inviteUserByEmail` (llave de servicio): Supabase le manda un correo para que ella ponga su propia contraseña. El sistema nunca ve ni guarda contraseñas (ADR-004). Después crea la fila en `usuarios` y la membresía en `empresa_usuarios`.
+  - **Cambiar rol** y **desactivar / activar** (`PATCH /api/usuarios/:id`): cambia `empresa_usuarios.rol` y `activo`. Desactivar corta el acceso a esa empresa al instante, porque `verificarSesion` solo cuenta membresías activas.
+  - Una Gerente no puede quitarse su propio rol ni desactivarse, para que la empresa nunca quede sin nadie que administre.
+- Cada cambio queda en `auditoria`.
+- **Qué puede hacer cada perfil** **(por confirmar con la cliente)**. Propuesta: las dos registran proveedores, facturas y pagos (ya confirmado para pagos); solo la Gerente administra usuarias, anula movimientos y desactiva proveedores.
 
 ### 9.9 Orden propuesto para la Fase 2
 
@@ -218,10 +227,25 @@ Del más útil y chico al más grande, para negociarlo con la cliente:
 3. Reportes y Excel (estado de cuenta primero).
 4. Adjuntos.
 5. Inicio.
-6. Anulaciones y perfiles.
-7. Tipo de cambio.
+6. Usuarios y roles.
+7. Anulaciones.
+8. Tipo de cambio.
 
-### 9.10 Preguntas para la cliente
+### 9.10 Dónde queda cada módulo del README
+
+Para que ningún módulo prometido en el README se pierda:
+
+| Módulo del README | Dónde se cumple | Estado |
+|---|---|---|
+| Autenticación | Login con Supabase Auth (ADR-004), `verificarSesion` | Hecho |
+| Usuarios y roles | 9.8 | Fase 2 |
+| Proveedores | Lista con estado del CAI (hecho) · crear y editar en 9.1 | Parcial · Fase 2 |
+| Facturas (con adjunto) | Registro y seguimiento en 5.2 · adjunto en 9.4 | Fase 1 · Fase 2 |
+| Cuentas por pagar | Saldo y estado por factura en 5.2 · Vencimientos en 9.2 · Inicio en 9.5 | Fase 1 · Fase 2 |
+| Pagos | 5.3 · anulación en 9.6 | Fase 1 · Fase 2 |
+| Reportes | 9.3 | Fase 2 |
+
+### 9.11 Preguntas para la cliente
 
 1. ¿Los tramos de mora (1-30, 31-60, 61-90, +91) son los que usa hoy?
 2. ¿Los avisos de vencimiento a 7 y 30 días le sirven, o prefiere otros plazos? (También sigue pendiente confirmar los 30 días de aviso del CAI.)
