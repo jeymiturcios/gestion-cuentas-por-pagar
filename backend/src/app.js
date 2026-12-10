@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const rutasProveedores = require('./rutas/proveedores.rutas');
 const rutasEmpresas = require('./rutas/empresas.rutas');
+const rutasFacturas = require('./rutas/facturas.rutas');
 const verificarSesion = require('./middlewares/verificarSesion');
 const manejarErrores = require('./middlewares/manejadorErrores');
 const capturarErrores= require('./middlewares/capturarErrores');
@@ -51,6 +52,7 @@ app.get('/api/config', (req, res) => {
 
 app.use('/api/empresas', capturarErrores(verificarSesion), rutasEmpresas);
 app.use('/api/proveedores', capturarErrores(verificarSesion), rutasProveedores);
+app.use('/api/facturas', capturarErrores(verificarSesion), rutasFacturas);
 
 app.use((req, res) => {
   res.status(404).json({
