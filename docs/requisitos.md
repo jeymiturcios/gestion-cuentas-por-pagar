@@ -113,3 +113,12 @@ Cómo se aplican en el sistema (decisión de la autora, 10/12/2026):
   una tabla de CAI, cada uno con su rango y su fecha límite.
 - `saldo = total bruto + recargos − pagos − notas de crédito`, contando solo
   los movimientos que no están anulados.
+
+Cómo se anula (decisión de la autora, 10/12/2026, sobre la decisión 6):
+
+- La Gerente y la Analista pueden anular; siempre queda quién, cuándo y por qué.
+- El motivo de la anulación es obligatorio.
+- Una factura con pagos, notas de crédito o recargos activos no se puede anular:
+  primero se anulan esos movimientos.
+- Una factura anulada sigue visible en la lista, en gris y con estado
+  "Anulada"; su saldo es 0 y no suma en los totales.
