@@ -1,0 +1,200 @@
+// Arranque común de todas las pantallas del portal: sesión, empresas,
+// botón Salir y avisos sin conexión. Cada pantalla llama Portal.iniciar()
+// y solo se ocupa de sus propios datos.
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const CLAVE_EMPRESA = 'cxp.empresa';
+  const CACHE_DATOS = 'cxp-datos-v1'; // el mismo nombre que usa sw.js (ADR-007)
+
+  const formatoFechaCorta = new Intl.DateTimeFormat('es-HN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const formatoFechaHora = new Intl.DateTimeFormat('es-HN', { dateStyle: 'medium', timeStyle: 'short' });
+  const formatoNumero = new Intl.NumberFormat('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  let sesion = null;
+  let empresas = [];
+
+  // ---------- Sin sesión no se muestra nada ----------
+
+  function irAlLogin() {
+    window.location.replace('/');
+  }
+
+  // Los datos guardados para leer sin conexión no deben quedar en el
+  // dispositivo cuando la sesión termina.
+  function borrarDatosGuardados() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.delete(CACHE_DATOS).catch(function () { /* sin caché que borrar */ });
+  }
+
+  // Si la respuesta vino de la copia guardada, sw.js le pone X-Guardado-En.
+  function avisoSinConexion(guardadoEn) {
+    const aviso = $('aviso-sin-conexion');
+    if (guardadoEn) {
+      aviso.textContent = 'Sin conexión: mostrando datos guardados el ' +
+        formatoFechaHora.format(new Date(guardadoEn)) + ' · Solo lectura';
+      aviso.hidden = false;
+    } else if (navigator.onLine) {
+      aviso.hidden = true;
+    }
+  }
+
+  function falloDeCarga(texto) {
+    $('texto-carga').textContent = texto;
+    $('enlace-login').hidden = false;
+    document.querySelector('.girador').hidden = true;
+  }
+
+  // ---------- Llamadas a la API ----------
+
+  async function api(ruta, opciones) {
+    const { metodo = 'GET', cuerpo } = opciones || {};
+    const encabezados = { Authorization: 'Bearer ' + sesion.access_token, Accept: 'application/json' };
+    if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
+
+    const respuesta = await fetch(ruta, {
+      method: metodo,
+      headers: encabezados,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
+    });
+
+    if (respuesta.status === 401) {
+      await borrarDatosGuardados();
+      await window.Sesion.cerrarSesion();
+      irAlLogin();
+      throw new Error('Sesion vencida');
+    }
+
+    if (!respuesta.ok) {
+      // La API explica el problema en { error }; ese texto es el que ve la usuaria.
+      const datos = await respuesta.json().catch(function () { return {}; });
+      throw new Error(datos.error || 'No se pudo completar la operación. Intente de nuevo.');
+    }
+
+    avisoSinConexion(respuesta.headers.get('X-Guardado-En'));
+    return respuesta.json();
+  }
+
+  // El id que viaja a la API sale de la lista que entregó el servidor, no del
+  // <select>: un valor manipulado en la página no llega a armar la URL.
+  function empresaActual() {
+    return empresas.find(function (e) { return e.id === $('selector-empresa').value; });
+  }
+
+  // ---------- Piezas de pantalla que comparten todas las tablas ----------
+
+  function celda(etiqueta, principal, secundario) {
+    const td = document.createElement('td');
+    td.dataset.etiqueta = etiqueta;
+    const fuerte = document.createElement('span');
+    fuerte.className = 'celda-principal';
+    fuerte.textContent = principal || '—';
+    td.appendChild(fuerte);
+    if (secundario) {
+      const sub = document.createElement('span');
+      sub.className = 'celda-secundaria';
+      sub.textContent = secundario;
+      td.appendChild(sub);
+    }
+    return td;
+  }
+
+  function mostrarEstado(idElemento, texto) {
+    $(idElemento).textContent = texto;
+    $(idElemento).hidden = texto === '';
+  }
+
+  function formatoFecha(fechaISO) {
+    return fechaISO ? formatoFechaCorta.format(new Date(fechaISO + 'T00:00:00')) : '';
+  }
+
+  function formatoMonto(monto, moneda) {
+    return (moneda === 'USD' ? '$ ' : 'L ') + formatoNumero.format(monto);
+  }
+
+  // ---------- Arranque ----------
+
+  async function iniciar(opciones) {
+    const alCambiarEmpresa = opciones.alCambiarEmpresa;
+
+    try {
+      sesion = await window.Sesion.obtenerSesion();
+    } catch (e) {
+      falloDeCarga('No se pudo verificar la sesión. Intente de nuevo en unos minutos.');
+      return false;
+    }
+
+    if (!sesion) {
+      irAlLogin();
+      return false;
+    }
+
+    const cliente = await window.Sesion.obtenerCliente();
+    cliente.auth.onAuthStateChange(function (evento, nuevaSesion) {
+      if (!nuevaSesion) irAlLogin();
+      else sesion = nuevaSesion;
+    });
+
+    const correo = sesion.user.email || '';
+    $('correo-usuaria').textContent = correo;
+    $('avatar').textContent = correo.slice(0, 2).toUpperCase();
+
+    try {
+      empresas = await api('/api/empresas');
+    } catch (e) {
+      falloDeCarga('No se pudieron cargar sus empresas.');
+      return false;
+    }
+
+    $('pantalla-carga').hidden = true;
+    $('portal').hidden = false;
+
+    const selector = $('selector-empresa');
+
+    if (empresas.length === 0) {
+      selector.disabled = true;
+      mostrarEstado('estado-tabla', 'Su cuenta todavía no tiene empresas asignadas. Pídale acceso al administrador.');
+      return false;
+    }
+
+    empresas.forEach(function (empresa) {
+      const opcion = document.createElement('option');
+      opcion.value = empresa.id;
+      opcion.textContent = empresa.nombre_comercial;
+      selector.appendChild(opcion);
+    });
+
+    const guardada = localStorage.getItem(CLAVE_EMPRESA);
+    if (guardada && empresas.some(function (e) { return e.id === guardada; })) {
+      selector.value = guardada;
+    }
+
+    selector.addEventListener('change', function () {
+      localStorage.setItem(CLAVE_EMPRESA, selector.value);
+      void alCambiarEmpresa(empresaActual()); // cada pantalla maneja y muestra sus errores
+    });
+
+    $('boton-salir').addEventListener('click', async function () {
+      localStorage.removeItem(CLAVE_EMPRESA);
+      await borrarDatosGuardados();
+      await window.Sesion.cerrarSesion();
+      window.location.replace('/');
+    });
+
+    // Al volver la conexión se piden los datos frescos y el aviso desaparece.
+    window.addEventListener('online', function () { void alCambiarEmpresa(empresaActual()); });
+    window.addEventListener('offline', function () {
+      const aviso = $('aviso-sin-conexion');
+      if (aviso.hidden) {
+        aviso.textContent = 'Sin conexión: lo que ve puede no estar al día. Solo lectura.';
+        aviso.hidden = false;
+      }
+    });
+
+    await alCambiarEmpresa(empresaActual());
+    return true;
+  }
+
+  window.Portal = {
+    iniciar, api, empresaActual, celda, mostrarEstado, formatoFecha, formatoMonto
+  };
+})();
