@@ -20,6 +20,7 @@ const PRECARGA = [
   '/js/sesion.js',
   '/js/login.js',
   '/js/admin.js',
+  '/js/marco.js',
   '/js/portal.js',
   '/js/facturas.js',
   '/js/formulario-factura.js',
