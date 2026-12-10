@@ -3,21 +3,39 @@ const supabase = require('../supabase');
 const MONEDAS = ['HNL', 'USD'];
 const ISV_PREDETERMINADO = 15; // confirmado por la cliente (07/11/2026)
 
-// Todo en centavos enteros: en JavaScript 100.10 * 15 da 1501.4999...
-// y el ISV saldría un centavo menos. Las fechas en UTC, para que la zona
-// horaria no corra el vencimiento un día.
-function calcularFactura({ fecha_factura, dias_credito, subtotal, isv_porcentaje }) {
-  const centavos = Math.round(subtotal * 100);
-  const isvCentavos = Math.round(centavos * isv_porcentaje / 100);
+function aCentavos(monto) {
+  return Math.round(monto * 100);
+}
 
-  const vencimiento = new Date(fecha_factura + 'T00:00:00Z');
-  vencimiento.setUTCDate(vencimiento.getUTCDate() + dias_credito);
+// El ISV se cobra solo sobre lo gravado; el exento se suma al total bruto
+// sin impuesto (decisión 9 de la cliente).
+// Todo en centavos enteros: en JavaScript 100.10 * 15 da 1501.4999...
+// y el ISV saldría un centavo menos.
+function calcularMontos({ subtotal_gravado, subtotal_exento, isv_porcentaje }) {
+  const gravado = aCentavos(subtotal_gravado);
+  const exento = aCentavos(subtotal_exento);
+  const isv = Math.round(gravado * isv_porcentaje / 100);
 
   return {
-    fecha_vencimiento: vencimiento.toISOString().slice(0, 10),
-    subtotal: centavos / 100,
-    isv: isvCentavos / 100,
-    total: (centavos + isvCentavos) / 100
+    subtotal_gravado: gravado / 100,
+    subtotal_exento: exento / 100,
+    subtotal: (gravado + exento) / 100,
+    isv: isv / 100,
+    total: (gravado + exento + isv) / 100
+  };
+}
+
+// En UTC, para que la zona horaria no corra el vencimiento un día.
+function calcularVencimiento(fechaFactura, diasCredito) {
+  const vencimiento = new Date(fechaFactura + 'T00:00:00Z');
+  vencimiento.setUTCDate(vencimiento.getUTCDate() + diasCredito);
+  return vencimiento.toISOString().slice(0, 10);
+}
+
+function calcularFactura(datos) {
+  return {
+    fecha_vencimiento: calcularVencimiento(datos.fecha_factura, datos.dias_credito),
+    ...calcularMontos(datos)
   };
 }
 
@@ -25,10 +43,18 @@ function esNumero(valor) {
   return typeof valor === 'number' && Number.isFinite(valor);
 }
 
+function esMontoValido(valor) {
+  return esNumero(valor) && valor >= 0;
+}
+
 function validarFactura(datos) {
+  return validarDatosGenerales(datos) || validarMontos(datos);
+}
+
+function validarDatosGenerales(datos) {
   const {
     empresa_id, proveedor_id, numero_factura, fecha_factura,
-    dias_credito, moneda, tipo_cambio, subtotal, isv_porcentaje
+    dias_credito, moneda, tipo_cambio
   } = datos;
 
   if (!empresa_id) return 'La empresa es obligatoria';
@@ -46,7 +72,15 @@ function validarFactura(datos) {
   if (moneda === 'USD' && !(esNumero(tipo_cambio) && tipo_cambio > 0)) {
     return 'El tipo de cambio es obligatorio para facturas en dólares';
   }
-  if (!esNumero(subtotal) || subtotal < 0) return 'El subtotal debe ser un número desde 0';
+
+  return null;
+}
+
+function validarMontos({ subtotal_gravado, subtotal_exento, isv_porcentaje }) {
+  if (!esMontoValido(subtotal_gravado)) return 'El subtotal gravado debe ser un número desde 0';
+  if (subtotal_exento !== undefined && !esMontoValido(subtotal_exento)) {
+    return 'El subtotal exento debe ser un número desde 0';
+  }
   if (isv_porcentaje !== undefined &&
       !(esNumero(isv_porcentaje) && isv_porcentaje >= 0 && isv_porcentaje <= 100)) {
     return 'El ISV debe estar entre 0 y 100 %';
@@ -55,47 +89,58 @@ function validarFactura(datos) {
   return null;
 }
 
-async function crearFactura(datos) {
-  // El proveedor tiene que ser de la misma empresa; de él se copia el CAI (ADR-003).
-  const { data: proveedor, error: errorProveedor } = await supabase
+// El proveedor tiene que ser de la misma empresa; de él se copia el CAI (ADR-003).
+function buscarProveedorDeEmpresa(proveedorId, empresaId) {
+  return supabase
     .from('proveedores')
     .select('cai, cai_rango_desde, cai_rango_hasta')
-    .eq('id', datos.proveedor_id)
-    .eq('empresa_id', datos.empresa_id)
+    .eq('id', proveedorId)
+    .eq('empresa_id', empresaId)
     .maybeSingle();
+}
 
-  if (errorProveedor) return { data: null, error: errorProveedor };
-  if (!proveedor) return { data: null, error: { code: 'PROVEEDOR' } };
-
+// Arma la fila a guardar solo con lo que el servidor acepta o calcula:
+// los montos y el vencimiento que mande el navegador se ignoran.
+function armarFilaDeFactura(datos, proveedor) {
   const isvPorcentaje = datos.isv_porcentaje ?? ISV_PREDETERMINADO;
-  const montos = calcularFactura({
+  const calculo = calcularFactura({
     fecha_factura: datos.fecha_factura,
     dias_credito: datos.dias_credito,
-    subtotal: datos.subtotal,
+    subtotal_gravado: datos.subtotal_gravado,
+    subtotal_exento: datos.subtotal_exento ?? 0,
     isv_porcentaje: isvPorcentaje
   });
 
+  return {
+    empresa_id: datos.empresa_id,
+    proveedor_id: datos.proveedor_id,
+    numero_factura: String(datos.numero_factura).trim(),
+    cai: proveedor.cai,
+    rango_cai: proveedor.cai ? proveedor.cai_rango_desde + ' al ' + proveedor.cai_rango_hasta : null,
+    fecha_factura: datos.fecha_factura,
+    dias_credito: datos.dias_credito,
+    moneda: datos.moneda,
+    tipo_cambio: datos.moneda === 'HNL' ? 1 : datos.tipo_cambio,
+    isv_porcentaje: isvPorcentaje,
+    concepto: datos.concepto || null,
+    ...calculo
+  };
+}
+
+async function crearFactura(datos) {
+  const { data: proveedor, error } = await buscarProveedorDeEmpresa(datos.proveedor_id, datos.empresa_id);
+
+  if (error) return { data: null, error };
+  if (!proveedor) return { data: null, error: { code: 'PROVEEDOR' } };
+
   return supabase
     .from('facturas')
-    .insert({
-      empresa_id: datos.empresa_id,
-      proveedor_id: datos.proveedor_id,
-      numero_factura: String(datos.numero_factura).trim(),
-      cai: proveedor.cai,
-      rango_cai: proveedor.cai ? proveedor.cai_rango_desde + ' al ' + proveedor.cai_rango_hasta : null,
-      fecha_factura: datos.fecha_factura,
-      dias_credito: datos.dias_credito,
-      moneda: datos.moneda,
-      tipo_cambio: datos.moneda === 'HNL' ? 1 : datos.tipo_cambio,
-      isv_porcentaje: isvPorcentaje,
-      concepto: datos.concepto || null,
-      ...montos
-    })
+    .insert(armarFilaDeFactura(datos, proveedor))
     .select()
     .single();
 }
 
-async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
+function consultarFacturas(empresaId, proveedorId) {
   let consulta = supabase
     .from('facturas')
     .select('*, proveedores(nombre_comercial)')
@@ -103,21 +148,22 @@ async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
 
   if (proveedorId) consulta = consulta.eq('proveedor_id', proveedorId);
 
-  const { data: facturas, error } = await consulta.order('fecha_vencimiento');
-  if (error) return { data: null, error };
-  if (facturas.length === 0) return { data: [], error: null };
+  return consulta.order('fecha_vencimiento');
+}
 
-  // El saldo y el estado los calcula la vista facturas_saldo.
-  const { data: saldos, error: errorSaldos } = await supabase
+// El saldo y el estado se calculan en un solo lugar: la vista facturas_saldo.
+function consultarSaldos(idsDeFacturas) {
+  return supabase
     .from('facturas_saldo')
     .select('id, pagado, saldo, estado_calculado')
-    .in('id', facturas.map((factura) => factura.id));
+    .in('id', idsDeFacturas);
+}
 
-  if (errorSaldos) return { data: null, error: errorSaldos };
-
+// Junta cada factura con su saldo y deja el proveedor como un campo simple.
+function unirConSaldos(facturas, saldos) {
   const saldoPorId = new Map(saldos.map((fila) => [fila.id, fila]));
 
-  const resultado = facturas.map((factura) => {
+  return facturas.map((factura) => {
     const { proveedores, ...datos } = factura;
     const saldo = saldoPorId.get(factura.id);
     return {
@@ -128,7 +174,17 @@ async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
       estado: saldo.estado_calculado
     };
   });
+}
 
+async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
+  const { data: facturas, error } = await consultarFacturas(empresaId, proveedorId);
+  if (error) return { data: null, error };
+  if (facturas.length === 0) return { data: [], error: null };
+
+  const { data: saldos, error: errorSaldos } = await consultarSaldos(facturas.map((f) => f.id));
+  if (errorSaldos) return { data: null, error: errorSaldos };
+
+  const resultado = unirConSaldos(facturas, saldos);
   return {
     data: conSaldo ? resultado.filter((factura) => factura.saldo > 0) : resultado,
     error: null

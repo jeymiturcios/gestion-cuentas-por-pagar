@@ -187,11 +187,16 @@
         </div>
 
         <div class="campo">
-          <label for="campo-subtotal">Subtotal</label>
-          <input id="campo-subtotal" type="number" min="0" step="0.01" required inputmode="decimal">
+          <label for="campo-gravado">Subtotal gravado</label>
+          <input id="campo-gravado" type="number" min="0" step="0.01" required inputmode="decimal">
         </div>
         <div class="campo">
-          <label for="campo-isv">ISV (%)</label>
+          <label for="campo-exento">Subtotal exento</label>
+          <input id="campo-exento" type="number" min="0" step="0.01" required inputmode="decimal">
+        </div>
+
+        <div class="campo">
+          <label for="campo-isv">Tasa de ISV (%) <small>(sobre lo gravado)</small></label>
           <input id="campo-isv" type="number" min="0" max="100" step="0.01" required inputmode="decimal">
         </div>
 
@@ -204,7 +209,7 @@
       <dl class="calculo" aria-live="polite">
         <div><dt>Vence</dt><dd id="previa-vence">—</dd></div>
         <div><dt>ISV</dt><dd id="previa-isv">—</dd></div>
-        <div><dt>Total</dt><dd id="previa-total">—</dd></div>
+        <div><dt>Total bruto</dt><dd id="previa-total">—</dd></div>
       </dl>
 
       <p id="aviso-cai" class="alerta alerta-aviso" role="status" hidden></p>

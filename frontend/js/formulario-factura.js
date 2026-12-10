@@ -26,6 +26,7 @@
     $('campo-fecha').value = window.Portal.hoyISO();
     $('campo-dias').value = DIAS_CREDITO_PREDETERMINADOS;
     $('campo-isv').value = ISV_PREDETERMINADO;
+    $('campo-exento').value = 0;
     mostrarError('');
     actualizarVistaPrevia();
 
@@ -56,7 +57,8 @@
       dias_credito: Number($('campo-dias').value),
       moneda: moneda,
       tipo_cambio: moneda === 'USD' ? Number($('campo-tipo-cambio').value) : undefined,
-      subtotal: Number($('campo-subtotal').value),
+      subtotal_gravado: Number($('campo-gravado').value),
+      subtotal_exento: Number($('campo-exento').value),
       isv_porcentaje: Number($('campo-isv').value),
       concepto: $('campo-concepto').value.trim() || undefined
     };
@@ -70,7 +72,7 @@
     $('grupo-tipo-cambio').hidden = !enDolares;
     $('campo-tipo-cambio').required = enDolares;
 
-    const montos = calcularMontos(datos.subtotal, datos.isv_porcentaje);
+    const montos = calcularMontos(datos);
     $('previa-vence').textContent = calcularVencimiento(datos.fecha_factura, datos.dias_credito);
     $('previa-isv').textContent = window.Portal.formatoMonto(montos.isv, datos.moneda);
     $('previa-total').textContent = window.Portal.formatoMonto(montos.total, datos.moneda);
@@ -78,11 +80,13 @@
     avisarCai(datos);
   }
 
-  // Mismo cálculo en centavos que hace el servidor (facturas.servicio.js).
-  function calcularMontos(subtotal, isvPorcentaje) {
-    const centavos = Math.round((subtotal || 0) * 100);
-    const isvCentavos = Math.round(centavos * (isvPorcentaje || 0) / 100);
-    return { isv: isvCentavos / 100, total: (centavos + isvCentavos) / 100 };
+  // Mismo cálculo en centavos que hace el servidor (facturas.servicio.js):
+  // el ISV solo sobre lo gravado; el exento se suma sin impuesto.
+  function calcularMontos(datos) {
+    const gravado = Math.round((datos.subtotal_gravado || 0) * 100);
+    const exento = Math.round((datos.subtotal_exento || 0) * 100);
+    const isv = Math.round(gravado * (datos.isv_porcentaje || 0) / 100);
+    return { isv: isv / 100, total: (gravado + exento + isv) / 100 };
   }
 
   function calcularVencimiento(fechaFactura, diasCredito) {

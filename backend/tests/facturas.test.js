@@ -53,7 +53,8 @@ const facturaValida = {
   fecha_factura: '2026-12-01',
   dias_credito: 30,
   moneda: 'HNL',
-  subtotal: 10000
+  subtotal_gravado: 10000,
+  subtotal_exento: 2000
 };
 
 beforeEach(() => {
@@ -77,18 +78,41 @@ beforeEach(() => {
 });
 
 describe('calcularFactura', () => {
-  it('calcula vencimiento, ISV y total con 15 %', () => {
-    expect(calcularFactura({ fecha_factura: '2026-12-01', dias_credito: 30, subtotal: 10000, isv_porcentaje: 15 }))
-      .toEqual({ fecha_vencimiento: '2026-12-31', subtotal: 10000, isv: 1500, total: 11500 });
+  // Cuenta de la cliente a mano: L 10,000 gravado + L 2,000 exento.
+  // ISV = 15 % de 10,000 = 1,500. Total bruto = 10,000 + 2,000 + 1,500 = 13,500.
+  it('cobra el ISV solo sobre lo gravado y suma el exento al total bruto', () => {
+    expect(calcularFactura({
+      fecha_factura: '2026-12-01', dias_credito: 30,
+      subtotal_gravado: 10000, subtotal_exento: 2000, isv_porcentaje: 15
+    })).toEqual({
+      fecha_vencimiento: '2026-12-31',
+      subtotal_gravado: 10000,
+      subtotal_exento: 2000,
+      subtotal: 12000,
+      isv: 1500,
+      total: 13500
+    });
+  });
+
+  it('una factura toda exenta no paga ISV', () => {
+    expect(calcularFactura({
+      fecha_factura: '2026-12-01', dias_credito: 0,
+      subtotal_gravado: 0, subtotal_exento: 500, isv_porcentaje: 15
+    })).toMatchObject({ isv: 0, subtotal: 500, total: 500 });
   });
 
   it('redondea el ISV al centavo sin error de decimales', () => {
-    expect(calcularFactura({ fecha_factura: '2026-12-01', dias_credito: 0, subtotal: 100.10, isv_porcentaje: 15 }))
-      .toMatchObject({ isv: 15.02, total: 115.12 });
+    expect(calcularFactura({
+      fecha_factura: '2026-12-01', dias_credito: 0,
+      subtotal_gravado: 100.10, subtotal_exento: 0.05, isv_porcentaje: 15
+    })).toMatchObject({ isv: 15.02, subtotal: 100.15, total: 115.17 });
   });
 
   it('cruza de año sin correrse un dia', () => {
-    expect(calcularFactura({ fecha_factura: '2026-12-30', dias_credito: 30, subtotal: 1, isv_porcentaje: 15 }).fecha_vencimiento)
+    expect(calcularFactura({
+      fecha_factura: '2026-12-30', dias_credito: 30,
+      subtotal_gravado: 1, subtotal_exento: 0, isv_porcentaje: 15
+    }).fecha_vencimiento)
       .toBe('2027-01-29');
   });
 });
@@ -178,14 +202,17 @@ describe('POST /api/facturas', () => {
     const respuesta = await request(app)
       .post('/api/facturas')
       .set(SESION)
-      .send({ ...facturaValida, total: 1, isv: 1 });
+      .send({ ...facturaValida, subtotal: 1, total: 1, isv: 1 });
 
     expect(respuesta.statusCode).toBe(201);
     expect(filaInsertada).toMatchObject({
       fecha_vencimiento: '2026-12-31',
+      subtotal_gravado: 10000,
+      subtotal_exento: 2000,
+      subtotal: 12000,
       isv_porcentaje: 15,
       isv: 1500,
-      total: 11500,
+      total: 13500,
       tipo_cambio: 1,
       cai: PROVEEDOR.cai,
       rango_cai: '000-001-01-00000001 al 000-001-01-00005000'
@@ -193,10 +220,18 @@ describe('POST /api/facturas', () => {
     expect(filtros).toContainEqual(['proveedores', 'empresa_id', 'empresa-1']);
   });
 
-  it('respeta un ISV de 0 % (factura exenta) y no lo cambia por 15 %', async () => {
+  it('respeta una tasa de ISV de 0 % y no la cambia por 15 %', async () => {
     await request(app).post('/api/facturas').set(SESION).send({ ...facturaValida, isv_porcentaje: 0 });
 
-    expect(filaInsertada).toMatchObject({ isv_porcentaje: 0, isv: 0, total: 10000 });
+    expect(filaInsertada).toMatchObject({ isv_porcentaje: 0, isv: 0, total: 12000 });
+  });
+
+  it('si no viene el subtotal exento lo toma como 0', async () => {
+    const { subtotal_exento, ...sinExento } = facturaValida;
+
+    await request(app).post('/api/facturas').set(SESION).send(sinExento);
+
+    expect(filaInsertada).toMatchObject({ subtotal_exento: 0, subtotal: 10000, isv: 1500, total: 11500 });
   });
 
   it('en lempiras guarda tipo de cambio 1 aunque se mande otro', async () => {
@@ -229,8 +264,11 @@ describe('POST /api/facturas', () => {
     [{ dias_credito: 2.5 }, 'Los días de crédito deben ser un número entero desde 0'],
     [{ moneda: 'EUR' }, 'La moneda debe ser lempiras o dólares'],
     [{ moneda: 'USD' }, 'El tipo de cambio es obligatorio para facturas en dólares'],
-    [{ subtotal: -5 }, 'El subtotal debe ser un número desde 0'],
-    [{ subtotal: '1000' }, 'El subtotal debe ser un número desde 0'],
+    [{ subtotal_gravado: -5 }, 'El subtotal gravado debe ser un número desde 0'],
+    [{ subtotal_gravado: '1000' }, 'El subtotal gravado debe ser un número desde 0'],
+    [{ subtotal_gravado: undefined }, 'El subtotal gravado debe ser un número desde 0'],
+    [{ subtotal_exento: -1 }, 'El subtotal exento debe ser un número desde 0'],
+    [{ subtotal_exento: '0' }, 'El subtotal exento debe ser un número desde 0'],
     [{ isv_porcentaje: 101 }, 'El ISV debe estar entre 0 y 100 %']
   ])('responde 400 con %o', async (cambio, mensaje) => {
     const respuesta = await request(app).post('/api/facturas').set(SESION).send({ ...facturaValida, ...cambio });
