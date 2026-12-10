@@ -90,9 +90,4 @@
   function mostrarEstado(texto) {
     window.Portal.mostrarEstado('estado-tabla', texto);
   }
-})().catch(function (error) {
-  // Un error no previsto no debe dejar la pantalla de carga girando para siempre.
-  console.error('No se pudo iniciar el portal:', error);
-  document.getElementById('texto-carga').textContent = 'Ocurrió un error al abrir el portal. Recargue la página.';
-  document.getElementById('enlace-login').hidden = false;
-});
+})().catch(window.Portal.mostrarFalloInesperado);

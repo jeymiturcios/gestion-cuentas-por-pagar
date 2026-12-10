@@ -856,6 +856,141 @@ body > .error:first-child {
 }
 
 /* =========================================================
+   Facturas: filtros, montos y diálogo de registro
+   ========================================================= */
+.encabezado-boton {
+  justify-self: start;
+}
+
+.resumen-monto {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+/* Un monto nunca se parte en dos líneas ("L" arriba y la cifra abajo) */
+.tabla td[data-etiqueta="Total"] .celda-principal,
+.tabla td[data-etiqueta="Saldo"] .celda-principal {
+  white-space: nowrap;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filtros .buscador {
+  flex: 1 1 16rem;
+}
+
+.filtro select,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--tinta);
+}
+
+.campo textarea {
+  border-radius: var(--radio-md);
+  resize: vertical;
+}
+
+.filtro select:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+.campo label small {
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.alerta-aviso {
+  border: 1px solid #fed7aa;
+  background: var(--naranja-suave);
+  color: var(--naranja-texto);
+}
+
+.dialogo {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  color: var(--tinta);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+}
+
+.dialogo::backdrop {
+  background: rgba(10, 22, 40, 0.55);
+}
+
+.dialogo-formulario {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.dialogo-formulario h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.formulario-rejilla {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.calculo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio-md);
+  background: var(--fondo-2);
+}
+
+.calculo dt {
+  font-size: 0.8rem;
+  color: var(--tinta-2);
+}
+
+.calculo dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+}
+
+.dialogo-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .encabezado-boton {
+    justify-self: end;
+  }
+
+  .formulario-rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campo-ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================
    Tablet (640 px o más)
    ========================================================= */
 @media (min-width: 640px) {
