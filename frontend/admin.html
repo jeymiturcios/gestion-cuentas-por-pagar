@@ -15,69 +15,9 @@
 </head>
 <body class="pagina-admin">
   <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
-  <div id="pantalla-carga" class="pantalla-carga" role="status" aria-live="polite">
-    <span class="girador" aria-hidden="true"></span>
-    <p id="texto-carga">Verificando sesión…</p>
-    <a id="enlace-login" class="boton boton-primario" href="/" hidden>Ir a iniciar sesión</a>
-  </div>
-
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
   <div id="portal" class="portal" hidden>
-    <header class="portal-barra">
-      <a class="marca" href="/admin" aria-label="Cuentas por Pagar, portal">
-        <span class="marca-icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-        </span>
-        <span class="marca-texto"><strong>Cuentas por Pagar</strong><small>Gestión financiera</small></span>
-      </a>
-
-      <div class="portal-acciones">
-        <label class="selector-empresa">
-          <span class="visualmente-oculto">Empresa</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
-          <select id="selector-empresa"></select>
-        </label>
-
-        <div class="usuaria">
-          <span id="avatar" class="avatar" aria-hidden="true"></span>
-          <span id="correo-usuaria" class="usuaria-correo"></span>
-        </div>
-
-        <button id="boton-salir" class="boton boton-borde" type="button">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-          <span>Salir</span>
-        </button>
-      </div>
-    </header>
-
     <div class="portal-cuerpo">
-      <nav class="portal-menu" aria-label="Secciones del portal">
-        <p class="portal-menu-titulo">Menú principal</p>
-        <span class="portal-item" aria-disabled="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          Inicio <em>Pronto</em>
-        </span>
-        <a class="portal-item activo" href="/admin" aria-current="page">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
-          Proveedores
-        </a>
-        <span class="portal-item" aria-disabled="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-          Facturas <em>Pronto</em>
-        </span>
-        <span class="portal-item" aria-disabled="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
-          Pagos <em>Pronto</em>
-        </span>
-        <span class="portal-item" aria-disabled="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          Vencimientos <em>Pronto</em>
-        </span>
-        <span class="portal-item" aria-disabled="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          Reportes <em>Pronto</em>
-        </span>
-      </nav>
-
       <main class="portal-principal" id="contenido">
         <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
 
@@ -103,7 +43,7 @@
             <strong id="kpi-vigente" class="verde">—</strong>
           </div>
           <div class="resumen-tarjeta">
-            <span>CAI por vencer (30 días)</span>
+            <span>CAI por vencer (15 días)</span>
             <strong id="kpi-por-vencer" class="naranja">—</strong>
           </div>
           <div class="resumen-tarjeta">
@@ -133,9 +73,10 @@
   </div>
 
   <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
   <script src="/vendor/supabase-2.119.2.js"></script>
   <script src="/js/sesion.js"></script>
-   <script src="/js/portal.js"></script>
+  <script src="/js/portal.js"></script>
   <script src="/js/admin.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
 </body>

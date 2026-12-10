@@ -6,13 +6,9 @@ const {
   actualizarProveedor
 } = require('../servicios/proveedores.servicio');
 const capturarErrores = require('../middlewares/capturarErrores');
-
+const { sinAccesoAEmpresa } = require('./acceso');
 
 const router = express.Router();
-
-function sinAccesoAEmpresa(req, empresaId) {
-  return !req.usuario.empresas.includes(empresaId);
-}
 
 router.post('/', capturarErrores(async (req, res) => {
   const errorDeValidacion = validarProveedor(req.body);

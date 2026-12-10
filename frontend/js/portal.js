@@ -51,11 +51,17 @@
     const encabezados = { Authorization: 'Bearer ' + sesion.access_token, Accept: 'application/json' };
     if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
-    const respuesta = await fetch(ruta, {
-      method: metodo,
-      headers: encabezados,
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
-    });
+    let respuesta;
+    try {
+      respuesta = await fetch(ruta, {
+        method: metodo,
+        headers: encabezados,
+        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
+      });
+    } catch (e) {
+      // fetch solo falla así cuando no llegó al servidor (sin red, servidor caído).
+      throw new Error('No hay conexión con el servidor. Revise su internet e intente de nuevo.');
+    }
 
     if (respuesta.status === 401) {
       await borrarDatosGuardados();
@@ -109,6 +115,20 @@
 
   function formatoMonto(monto, moneda) {
     return (moneda === 'USD' ? '$ ' : 'L ') + formatoNumero.format(monto);
+  }
+
+  // La fecha de hoy en la hora de Honduras, como la escribe un <input type="date">.
+  function hoyISO() {
+    const hoy = new Date();
+    const dosDigitos = function (n) { return String(n).padStart(2, '0'); };
+    return hoy.getFullYear() + '-' + dosDigitos(hoy.getMonth() + 1) + '-' + dosDigitos(hoy.getDate());
+  }
+
+  // Un error no previsto no debe dejar la pantalla de carga girando para siempre.
+  function mostrarFalloInesperado(error) {
+    console.error('No se pudo iniciar el portal:', error);
+    $('texto-carga').textContent = 'Ocurrió un error al abrir el portal. Recargue la página.';
+    $('enlace-login').hidden = false;
   }
 
   // ---------- Arranque ----------
@@ -195,6 +215,7 @@
   }
 
   window.Portal = {
-    iniciar, api, empresaActual, celda, mostrarEstado, formatoFecha, formatoMonto
+    iniciar, api, empresaActual, celda, mostrarEstado,
+    formatoFecha, formatoMonto, hoyISO, mostrarFalloInesperado
   };
 })();

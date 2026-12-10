@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facturas · Cuentas por Pagar</title>
+  <meta name="description" content="Portal privado de Cuentas por Pagar. Requiere iniciar sesión con una cuenta autorizada.">
+  <meta name="theme-color" content="#0f2240">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-admin">
+  <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
+  <div id="portal" class="portal" hidden>
+    <div class="portal-cuerpo">
+      <main class="portal-principal" id="contenido">
+        <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
+
+        <div class="portal-encabezado">
+          <div>
+            <h1>Facturas <span id="contador" class="contador"></span></h1>
+            <p id="empresa-actual" class="portal-sub"></p>
+          </div>
+          <button id="boton-nueva-factura" class="boton boton-primario encabezado-boton" type="button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Registrar factura</span>
+          </button>
+        </div>
+
+        <div class="resumen">
+          <div class="resumen-tarjeta">
+            <span>Facturas con saldo</span>
+            <strong id="kpi-con-saldo">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Vencidas</span>
+            <strong id="kpi-vencidas" class="rojo">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Saldo en lempiras</span>
+            <strong id="kpi-saldo-hnl" class="resumen-monto">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Saldo en dólares</span>
+            <strong id="kpi-saldo-usd" class="resumen-monto">—</strong>
+          </div>
+        </div>
+
+        <div class="filtros">
+          <label class="buscador">
+            <span class="visualmente-oculto">Buscar factura</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="buscador" type="search" placeholder="Buscar por proveedor o número" autocomplete="off">
+          </label>
+          <label class="filtro">
+            <span class="visualmente-oculto">Estado</span>
+            <select id="filtro-estado">
+              <option value="">Todos los estados</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="PARCIAL">Parcial</option>
+              <option value="VENCIDA">Vencida</option>
+              <option value="PAGADA">Pagada</option>
+            </select>
+          </label>
+        </div>
+
+        <section class="tabla-tarjeta" aria-labelledby="titulo-tabla">
+          <h2 id="titulo-tabla" class="visualmente-oculto">Lista de facturas</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Total</th>
+                <th scope="col">Saldo</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla"></tbody>
+          </table>
+          <p id="estado-tabla" class="estado-tabla" role="status"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dialogo-factura" class="dialogo" aria-labelledby="titulo-dialogo-factura">
+    <form id="formulario-factura" class="dialogo-formulario">
+      <h2 id="titulo-dialogo-factura">Registrar factura</h2>
+
+      <div class="formulario-rejilla">
+        <div class="campo campo-ancho">
+          <label for="campo-proveedor">Proveedor</label>
+          <select id="campo-proveedor" required></select>
+        </div>
+
+        <div class="campo">
+          <label for="campo-numero">Número de factura</label>
+          <input id="campo-numero" type="text" required autocomplete="off" placeholder="000-001-01-00000001">
+        </div>
+        <div class="campo">
+          <label for="campo-fecha">Fecha de la factura</label>
+          <input id="campo-fecha" type="date" required>
+        </div>
+
+        <div class="campo">
+          <label for="campo-dias">Días de crédito</label>
+          <input id="campo-dias" type="number" min="0" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="campo-moneda">Moneda</label>
+          <select id="campo-moneda" required>
+            <option value="HNL">Lempiras (L)</option>
+            <option value="USD">Dólares ($)</option>
+          </select>
+        </div>
+
+        <div id="grupo-tipo-cambio" class="campo campo-ancho" hidden>
+          <label for="campo-tipo-cambio">Tipo de cambio (lempiras por dólar)</label>
+          <input id="campo-tipo-cambio" type="number" min="0.0001" step="0.0001" inputmode="decimal">
+        </div>
+
+        <div class="campo">
+          <label for="campo-gravado">Subtotal gravado</label>
+          <input id="campo-gravado" type="number" min="0" step="0.01" required inputmode="decimal">
+        </div>
+        <div class="campo">
+          <label for="campo-exento">Subtotal exento</label>
+          <input id="campo-exento" type="number" min="0" step="0.01" required inputmode="decimal">
+        </div>
+
+        <div class="campo">
+          <label for="campo-isv">Tasa de ISV (%) <small>(sobre lo gravado)</small></label>
+          <input id="campo-isv" type="number" min="0" max="100" step="0.01" required inputmode="decimal">
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="campo-concepto">Concepto <small>(opcional)</small></label>
+          <textarea id="campo-concepto" rows="2"></textarea>
+        </div>
+      </div>
+
+      <dl class="calculo" aria-live="polite">
+        <div><dt>Vence</dt><dd id="previa-vence">—</dd></div>
+        <div><dt>ISV</dt><dd id="previa-isv">—</dd></div>
+        <div><dt>Total bruto</dt><dd id="previa-total">—</dd></div>
+      </dl>
+
+      <p id="aviso-cai" class="alerta alerta-aviso" role="status" hidden></p>
+      <p id="error-factura" class="alerta alerta-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button id="boton-cancelar-factura" class="boton boton-borde" type="button">Cancelar</button>
+        <button id="boton-guardar-factura" class="boton boton-primario" type="submit">Guardar factura</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
+  <script src="/vendor/supabase-2.119.2.js"></script>
+  <script src="/js/sesion.js"></script>
+  <script src="/js/portal.js"></script>
+  <script src="/js/formulario-factura.js"></script>
+  <script src="/js/facturas.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
+</body>
+</html>
