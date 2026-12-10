@@ -23,6 +23,7 @@ La fuente es `docs/requisitos.md`. Hoy son:
 - **Notas de crédito:** ligadas a la factura original (número, fecha, motivo, importe); bajan su saldo. Nunca más que el saldo.
 - **Saldo** = total bruto + recargos − pagos − notas de crédito, sin contar lo anulado (se calcula, no se guarda a mano).
 - **Nada se borra:** facturas, pagos, notas de crédito y recargos se **anulan** y conservan su historial.
+- **Anular:** la Gerente y la Analista pueden; el motivo es obligatorio y queda quién y cuándo. Una factura con pagos, notas de crédito o recargos activos no se anula hasta anular esos. La anulada sigue visible, con estado "Anulada" y saldo 0.
 - **Quién registra:** la Gerente y la Analista pueden registrar pagos; siempre queda constancia de quién lo hizo.
 - **Días vencidos** = fecha de corte del reporte − fecha de vencimiento.
 - **Adjuntos:** PDF, JPG o PNG, máximo 10 MB.

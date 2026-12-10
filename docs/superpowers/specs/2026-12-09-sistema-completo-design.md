@@ -292,7 +292,11 @@ Para que ningún módulo prometido en el README se pierda:
 ### 10.6 Saldo y anulaciones
 
 - La vista `facturas_saldo` pasa a calcular `saldo = total + recargos − pagos − notas de crédito`, sin contar lo anulado. **Es el único lugar** donde se calcula el saldo: `registrar_pago` y las notas de crédito lo leen de ahí.
-- Anulación (antes 9.6) para facturas, pagos, notas de crédito y recargos: `anulado_at`, `anulado_por`, `motivo_anulacion`. Nada se borra.
+- Anulación (antes 9.6) para facturas, pagos, notas de crédito y recargos: `anulado_at`, `anulado_por`, `motivo_anulacion`. Nada se borra. La base exige que toda anulación diga quién la hizo.
+- Una factura anulada queda con estado `ANULADA` y saldo 0 (consecuencia de "sin contar lo anulado").
+- Migración `06_saldo_y_anulaciones.sql`, con su prueba en `database/pruebas/06_saldo_y_anulaciones.sql` (corre en Supabase y termina en `rollback`).
+- Cómo se anula (decisión de la autora, 10/12/2026): la Gerente y la Analista pueden; el motivo es obligatorio (también en la base); una factura con pagos, notas o recargos activos no se anula hasta anular esos; la anulada sigue visible en gris con su motivo.
+- Función `anular_factura(factura, empresa, usuaria, motivo)`: todo o nada, bloquea la factura con `for update`, deja la fila en `auditoria` y devuelve un código (`OK`, `SIN_MOTIVO`, `NO_EXISTE`, `YA_ANULADA`, `TIENE_MOVIMIENTOS`) que la API traduce. Ruta `POST /api/facturas/:id/anular`; quién anula sale de la sesión.
 
 ### 10.7 Orden de trabajo nuevo
 

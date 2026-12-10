@@ -155,7 +155,7 @@ function consultarFacturas(empresaId, proveedorId) {
 function consultarSaldos(idsDeFacturas) {
   return supabase
     .from('facturas_saldo')
-    .select('id, pagado, saldo, estado_calculado')
+    .select('id, pagado, recargos, notas_credito, saldo, estado_calculado')
     .in('id', idsDeFacturas);
 }
 
@@ -170,6 +170,8 @@ function unirConSaldos(facturas, saldos) {
       ...datos,
       proveedor: proveedores ? proveedores.nombre_comercial : null,
       pagado: Number(saldo.pagado),
+      recargos: Number(saldo.recargos),
+      notas_credito: Number(saldo.notas_credito),
       saldo: Number(saldo.saldo),
       estado: saldo.estado_calculado
     };
@@ -191,9 +193,34 @@ async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
   };
 }
 
+// El motivo es obligatorio (decisión de la autora, 10/12/2026).
+function validarAnulacion({ empresa_id, motivo }) {
+  if (!empresa_id) return 'La empresa es obligatoria';
+  if (typeof motivo !== 'string' || motivo.trim() === '') return 'Escriba el motivo de la anulación';
+  return null;
+}
+
+// La función anular_factura de la base revisa y anula todo o nada, y devuelve
+// un código: OK, SIN_MOTIVO, NO_EXISTE, YA_ANULADA o TIENE_MOVIMIENTOS.
+async function anularFactura({ facturaId, empresaId, usuarioId, motivo }) {
+  const { data, error } = await supabase.rpc('anular_factura', {
+    p_factura_id: facturaId,
+    p_empresa_id: empresaId,
+    p_usuario_id: usuarioId,
+    p_motivo: motivo
+  });
+
+  // Un id que no es un uuid válido no puede ser una factura de la empresa.
+  if (error && error.code === '22P02') return { resultado: 'NO_EXISTE', error: null };
+  if (error) return { resultado: null, error };
+  return { resultado: data, error: null };
+}
+
 module.exports = {
   calcularFactura,
   validarFactura,
   crearFactura,
-  listarFacturas
+  listarFacturas,
+  validarAnulacion,
+  anularFactura
 };
