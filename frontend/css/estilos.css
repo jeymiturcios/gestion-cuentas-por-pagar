@@ -880,6 +880,72 @@ body > .error:first-child {
   text-decoration: line-through;
 }
 
+/* Registrar pago: lista de facturas del proveedor, cada una con su monto */
+.facturas-a-pagar {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+}
+
+.facturas-a-pagar legend {
+  padding: 0 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.facturas-a-pagar legend small {
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.factura-a-pagar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--borde);
+}
+
+.factura-a-pagar:first-child {
+  border-top: 0;
+}
+
+.factura-a-pagar label {
+  display: grid;
+}
+
+.factura-a-pagar label small {
+  color: var(--tinta-2);
+}
+
+.factura-a-pagar input[type="number"] {
+  grid-column: 2;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.factura-a-pagar input[type="number"]:disabled {
+  background: var(--fondo-2);
+  color: var(--tinta-3);
+}
+
+@media (min-width: 640px) {
+  .factura-a-pagar {
+    grid-template-columns: auto 1fr 10rem;
+  }
+
+  .factura-a-pagar input[type="number"] {
+    grid-column: auto;
+  }
+}
+
 .boton-chico {
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;

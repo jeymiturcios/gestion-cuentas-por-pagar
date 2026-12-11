@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagos · Cuentas por Pagar</title>
+  <meta name="description" content="Portal privado de Cuentas por Pagar. Requiere iniciar sesión con una cuenta autorizada.">
+  <meta name="theme-color" content="#0f2240">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-admin">
+  <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
+  <div id="portal" class="portal" hidden>
+    <div class="portal-cuerpo">
+      <main class="portal-principal" id="contenido">
+        <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
+
+        <div class="portal-encabezado">
+          <div>
+            <h1>Pagos <span id="contador" class="contador"></span></h1>
+            <p id="empresa-actual" class="portal-sub"></p>
+          </div>
+          <button id="boton-nuevo-pago" class="boton boton-primario encabezado-boton" type="button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Registrar pago</span>
+          </button>
+        </div>
+
+        <div class="resumen">
+          <div class="resumen-tarjeta">
+            <span>Pagos registrados</span>
+            <strong id="kpi-cantidad">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Pagado en lempiras</span>
+            <strong id="kpi-pagado-hnl" class="resumen-monto">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Pagado en dólares</span>
+            <strong id="kpi-pagado-usd" class="resumen-monto">—</strong>
+          </div>
+        </div>
+
+        <div class="filtros">
+          <label class="buscador">
+            <span class="visualmente-oculto">Buscar pago</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="buscador" type="search" placeholder="Buscar por proveedor, cheque o factura" autocomplete="off">
+          </label>
+        </div>
+
+        <section class="tabla-tarjeta" aria-labelledby="titulo-tabla">
+          <h2 id="titulo-tabla" class="visualmente-oculto">Lista de pagos</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Forma de pago</th>
+                <th scope="col">Facturas</th>
+                <th scope="col">Monto</th>
+                <th scope="col">Registrado por</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla"></tbody>
+          </table>
+          <p id="estado-tabla" class="estado-tabla" role="status"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dialogo-pago" class="dialogo" aria-labelledby="titulo-dialogo-pago">
+    <form id="formulario-pago" class="dialogo-formulario">
+      <h2 id="titulo-dialogo-pago">Registrar pago</h2>
+
+      <div class="campo">
+        <label for="campo-proveedor-pago">Proveedor</label>
+        <select id="campo-proveedor-pago" required></select>
+      </div>
+
+      <fieldset class="facturas-a-pagar">
+        <legend>Facturas a pagar <small>(las vencidas primero)</small></legend>
+        <div id="lista-facturas-pago"></div>
+        <p id="estado-facturas-pago" class="estado-tabla" role="status"></p>
+      </fieldset>
+
+      <p id="aviso-moneda-pago" class="alerta alerta-aviso" role="status" hidden></p>
+
+      <div class="formulario-rejilla">
+        <div class="campo">
+          <label for="campo-fecha-pago">Fecha del pago</label>
+          <input id="campo-fecha-pago" type="date" required>
+        </div>
+        <div class="campo">
+          <label for="campo-forma-pago">Forma de pago</label>
+          <select id="campo-forma-pago" required>
+            <option value="CHEQUE">Cheque</option>
+            <option value="TRANSFERENCIA">Transferencia</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="campo-banco">Banco</label>
+          <select id="campo-banco" required>
+            <option value="BAC">BAC</option>
+            <option value="OCCIDENTE">Occidente</option>
+            <option value="ATLANTIDA">Atlántida</option>
+            <option value="FICOHSA">Ficohsa</option>
+            <option value="BANPAIS">Banpaís</option>
+            <option value="PROMERICA">Promerica</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="campo-cuenta">Número de cuenta</label>
+          <input id="campo-cuenta" type="text" required autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label for="campo-referencia">Cheque o referencia</label>
+          <input id="campo-referencia" type="text" required autocomplete="off">
+        </div>
+        <div id="grupo-tipo-cambio-pago" class="campo" hidden>
+          <label for="campo-tipo-cambio-pago">Tipo de cambio (lempiras por dólar)</label>
+          <input id="campo-tipo-cambio-pago" type="number" min="0.0001" step="0.0001" inputmode="decimal">
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="campo-nota-pago">Nota <small>(opcional)</small></label>
+          <textarea id="campo-nota-pago" rows="2"></textarea>
+        </div>
+      </div>
+
+      <dl class="calculo" aria-live="polite">
+        <div><dt>Facturas</dt><dd id="previa-cantidad">0</dd></div>
+        <div><dt>Moneda</dt><dd id="previa-moneda">—</dd></div>
+        <div><dt>Total del pago</dt><dd id="previa-total-pago">—</dd></div>
+      </dl>
+
+      <p id="error-pago" class="alerta alerta-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button id="boton-cancelar-pago" class="boton boton-borde" type="button">Cancelar</button>
+        <button id="boton-guardar-pago" class="boton boton-primario" type="submit">Guardar pago</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
+  <script src="/vendor/supabase-2.119.2.js"></script>
+  <script src="/js/sesion.js"></script>
+  <script src="/js/portal.js"></script>
+  <script src="/js/formulario-pago.js"></script>
+  <script src="/js/pagos.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
+</body>
+</html>

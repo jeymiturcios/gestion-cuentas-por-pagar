@@ -1,6 +1,6 @@
 const supabase = require('../supabase');
+const { MONEDAS, esNumero, esFechaISO, faltaTipoCambio } = require('./validaciones');
 
-const MONEDAS = ['HNL', 'USD'];
 const ISV_PREDETERMINADO = 15; // confirmado por la cliente (07/11/2026)
 
 function aCentavos(monto) {
@@ -39,10 +39,6 @@ function calcularFactura(datos) {
   };
 }
 
-function esNumero(valor) {
-  return typeof valor === 'number' && Number.isFinite(valor);
-}
-
 function esMontoValido(valor) {
   return esNumero(valor) && valor >= 0;
 }
@@ -62,16 +58,12 @@ function validarDatosGenerales(datos) {
   if (!numero_factura || String(numero_factura).trim() === '') {
     return 'El número de factura es obligatorio';
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_factura || '')) {
-    return 'La fecha de la factura no es válida';
-  }
+  if (!esFechaISO(fecha_factura)) return 'La fecha de la factura no es válida';
   if (!Number.isInteger(dias_credito) || dias_credito < 0) {
     return 'Los días de crédito deben ser un número entero desde 0';
   }
   if (!MONEDAS.includes(moneda)) return 'La moneda debe ser lempiras o dólares';
-  if (moneda === 'USD' && !(esNumero(tipo_cambio) && tipo_cambio > 0)) {
-    return 'El tipo de cambio es obligatorio para facturas en dólares';
-  }
+  if (faltaTipoCambio(moneda, tipo_cambio)) return 'El tipo de cambio es obligatorio para facturas en dólares';
 
   return null;
 }
