@@ -97,17 +97,12 @@
 
     $('kpi-con-saldo').textContent = conSaldo.length;
     $('kpi-vencidas').textContent = vencidas.length;
-    $('kpi-saldo-hnl').textContent = window.Portal.formatoMonto(sumarSaldos(conSaldo, 'HNL'), 'HNL');
-    $('kpi-saldo-usd').textContent = window.Portal.formatoMonto(sumarSaldos(conSaldo, 'USD'), 'USD');
+    $('kpi-saldo-hnl').textContent = totalEn(conSaldo, 'HNL');
+    $('kpi-saldo-usd').textContent = totalEn(conSaldo, 'USD');
   }
 
-  // Lempiras y dólares nunca se suman entre sí. Se suma en centavos enteros
-  // por la misma razón que en el servidor: evitar errores de decimales.
-  function sumarSaldos(lista, moneda) {
-    const centavos = lista
-      .filter(function (f) { return f.moneda === moneda; })
-      .reduce(function (suma, f) { return suma + Math.round(f.saldo * 100); }, 0);
-    return centavos / 100;
+  function totalEn(lista, moneda) {
+    return window.Portal.formatoMonto(window.Portal.sumarPorMoneda(lista, 'saldo', moneda), moneda);
   }
 
   function filaDeFactura(f) {

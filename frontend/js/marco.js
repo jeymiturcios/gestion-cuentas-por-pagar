@@ -20,7 +20,7 @@
     { nombre: 'Inicio', icono: 'inicio', ruta: null },
     { nombre: 'Proveedores', icono: 'proveedores', ruta: '/admin' },
     { nombre: 'Facturas', icono: 'facturas', ruta: '/facturas' },
-    { nombre: 'Pagos', icono: 'pagos', ruta: null },
+    { nombre: 'Pagos', icono: 'pagos', ruta: '/pagos' },
     { nombre: 'Vencimientos', icono: 'vencimientos', ruta: null },
     { nombre: 'Reportes', icono: 'reportes', ruta: null }
   ];

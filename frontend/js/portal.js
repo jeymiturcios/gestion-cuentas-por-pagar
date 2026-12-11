@@ -113,8 +113,18 @@
     return fechaISO ? formatoFechaCorta.format(new Date(fechaISO + 'T00:00:00')) : '';
   }
 
+  // Espacio que no se corta ( ): la "L" nunca queda en una línea y la cifra en otra.
   function formatoMonto(monto, moneda) {
-    return (moneda === 'USD' ? '$ ' : 'L ') + formatoNumero.format(monto);
+    return (moneda === 'USD' ? '$ ' : 'L ') + formatoNumero.format(monto);
+  }
+
+  // Lempiras y dólares nunca se suman entre sí. Se suma en centavos enteros
+  // por la misma razón que en el servidor: evitar errores de decimales.
+  function sumarPorMoneda(lista, campo, moneda) {
+    const centavos = lista
+      .filter(function (fila) { return fila.moneda === moneda; })
+      .reduce(function (suma, fila) { return suma + Math.round(fila[campo] * 100); }, 0);
+    return centavos / 100;
   }
 
   // La fecha de hoy en la hora de Honduras, como la escribe un <input type="date">.
@@ -216,6 +226,6 @@
 
   window.Portal = {
     iniciar, api, empresaActual, celda, mostrarEstado,
-    formatoFecha, formatoMonto, hoyISO, mostrarFalloInesperado
+    formatoFecha, formatoMonto, sumarPorMoneda, hoyISO, mostrarFalloInesperado
   };
 })();

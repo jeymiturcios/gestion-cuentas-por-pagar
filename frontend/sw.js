@@ -7,7 +7,7 @@
 //     directo al servidor; si no hay red, falla y la usuaria lo ve.
 //   - Los datos guardados se borran al cerrar sesion y al iniciar una nueva.
 
-const CACHE_SITIO = 'cxp-v5';        // HTML, CSS, JS e iconos
+const CACHE_SITIO = 'cxp-v6';        // HTML, CSS, JS e iconos
 const CACHE_DATOS = 'cxp-datos-v1';  // ultimas respuestas de solo lectura de la API
 const CACHES_VALIDAS = [CACHE_SITIO, CACHE_DATOS];
 
@@ -15,6 +15,7 @@ const PRECARGA = [
   '/',
   '/admin',
   '/facturas',
+  '/pagos',
   '/offline',
   '/css/estilos.css',
   '/js/sesion.js',
@@ -25,6 +26,8 @@ const PRECARGA = [
   '/js/facturas.js',
   '/js/formulario-factura.js',
   '/js/anular-factura.js',
+  '/js/pagos.js',
+  '/js/formulario-pago.js',
   '/vendor/supabase-2.119.2.js',
   '/manifest.webmanifest',
   '/favicon.ico',
@@ -34,7 +37,7 @@ const PRECARGA = [
 ];
 
 // Unicas rutas de la API que se pueden leer sin conexion.
-const API_DE_LECTURA = ['/api/config', '/api/empresas', '/api/proveedores', '/api/facturas'];
+const API_DE_LECTURA = ['/api/config', '/api/empresas', '/api/proveedores', '/api/facturas', '/api/pagos'];
 
 self.addEventListener('install', function (evento) {
   evento.waitUntil(
