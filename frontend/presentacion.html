@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuentas por Pagar · Presentación del producto</title>
+  <meta name="description" content="Sistema web de Cuentas por Pagar: facturas, pagos, saldos y vencimientos por proveedor, en un solo lugar y sin Excel.">
+  <meta name="theme-color" content="#0f2240">
+  <style>
+    :root {
+      --marino: #0f2240;
+      --marino-2: #16305a;
+      --azul: #2563eb;
+      --azul-suave: #e0ecff;
+      --verde: #15803d;
+      --verde-suave: #dcfce7;
+      --naranja: #c2410c;
+      --naranja-suave: #ffedd5;
+      --rojo: #dc2626;
+      --rojo-suave: #fee2e2;
+      --tinta: #0f172a;
+      --tinta-2: #475569;
+      --borde: #e2e8f0;
+      --fondo-2: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--tinta);
+      line-height: 1.65;
+      background: #fff;
+    }
+    a { color: var(--azul); }
+    .contenedor { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+
+    /* Portada */
+    .portada { background: linear-gradient(150deg, var(--marino), var(--marino-2)); color: #fff; padding: 4rem 0 3.5rem; }
+    .portada small { letter-spacing: .12em; text-transform: uppercase; color: #a9c3ee; font-weight: 600; }
+    .portada h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.15; margin: .5rem 0 1rem; }
+    .portada p { max-width: 42rem; font-size: 1.12rem; color: #dbe6f7; margin: 0 0 1.75rem; }
+    .acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .boton { display: inline-block; padding: .8rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    .boton-claro { background: #fff; color: var(--marino); }
+    .boton-borde { border: 2px solid #8fb0e6; color: #fff; }
+    .codigo { margin-top: 1.75rem; font-size: .9rem; color: #a9c3ee; }
+    .codigo code { background: rgba(255,255,255,.12); color: #fff; padding: .15rem .5rem; border-radius: 6px; white-space: nowrap; }
+
+    /* Índice */
+    nav { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid var(--borde); }
+    nav ul { display: flex; gap: 1.25rem; overflow-x: auto; margin: 0; padding: .8rem 0; list-style: none; white-space: nowrap; }
+    nav a { color: var(--tinta-2); text-decoration: none; font-weight: 600; font-size: .92rem; }
+    nav a:hover { color: var(--azul); }
+
+    /* Secciones */
+    section { padding: 3.25rem 0; border-bottom: 1px solid var(--borde); }
+    section:nth-of-type(even) { background: var(--fondo-2); }
+    h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 1rem; color: var(--marino); }
+    h3 { margin: 1.5rem 0 .5rem; color: var(--marino); }
+    .numero { display: inline-block; min-width: 2.1rem; color: var(--azul); }
+    .rejilla { display: grid; gap: 1rem; }
+    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 1.1rem 1.25rem; }
+    .tarjeta h3 { margin-top: 0; font-size: 1.05rem; }
+    .tarjeta p { margin: 0; color: var(--tinta-2); }
+    .etiqueta { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; }
+    .lista { background: var(--verde-suave); color: var(--verde); }
+    .pronto { background: var(--naranja-suave); color: var(--naranja); }
+    .formula { background: var(--marino); color: #fff; border-radius: 12px; padding: 1rem 1.25rem; font-family: Consolas, "Courier New", monospace; overflow-x: auto; }
+    figure { margin: 1.5rem 0 0; }
+    figure svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--borde); border-radius: 14px; }
+    figcaption { font-size: .88rem; color: var(--tinta-2); margin-top: .5rem; }
+    ol.pasos { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: .9rem; }
+    ol.pasos li { counter-increment: paso; position: relative; padding: 1rem 1.25rem 1rem 3.75rem; background: #fff; border: 1px solid var(--borde); border-radius: 14px; }
+    ol.pasos li::before { content: counter(paso); position: absolute; left: 1rem; top: 1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--azul); color: #fff; font-weight: 700; display: grid; place-items: center; }
+    ol.pasos strong { display: block; color: var(--marino); }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
+    th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    th { background: var(--azul-suave); color: var(--marino); font-size: .9rem; }
+    footer { background: var(--marino); color: #dbe6f7; padding: 2rem 0; font-size: .95rem; }
+    footer a { color: #fff; }
+
+    @media (min-width: 720px) {
+      .rejilla-2 { grid-template-columns: repeat(2, 1fr); }
+      .rejilla-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="contenedor">
+    <small>Proyecto final · Ingeniería de Software II</small>
+    <h1>Cuentas por Pagar: cada factura, cada pago y cada saldo en un solo lugar</h1>
+    <p>Un sistema web para que el área administrativa de una empresa de telecomunicaciones deje el Excel atrás: registra facturas y pagos a proveedores, calcula los saldos sola y avisa antes de que algo venza.</p>
+    <div class="acciones">
+      <a class="boton boton-claro" href="https://gestion-cuentas-por-pagar.vercel.app/">Abrir el sistema en vivo</a>
+      <a class="boton boton-borde" href="https://github.com/jeymiturcios/gestion-cuentas-por-pagar">Ver el código en GitHub</a>
+    </div>
+    <p class="codigo">Código de verificación: <code>LEARN-CAP-1DDC923F</code></p>
+  </div>
+</header>
+
+<nav aria-label="Secciones de la presentación">
+  <div class="contenedor">
+    <ul>
+      <li><a href="#problema">Problema</a></li>
+      <li><a href="#solucion">Solución</a></li>
+      <li><a href="#funcionalidades">Funcionalidades</a></li>
+      <li><a href="#arquitectura">Arquitectura</a></li>
+      <li><a href="#tecnologias">Tecnologías</a></li>
+      <li><a href="#manual">Manual de uso</a></li>
+      <li><a href="#cliente">Cliente</a></li>
+      <li><a href="#autor">Autor</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<section id="problema">
+  <div class="contenedor">
+    <h2><span class="numero">1.</span>El problema</h2>
+    <p>La empresa compra materiales y servicios de red a muchos proveedores, en lempiras y en dólares, y maneja dos razones sociales. Hasta hoy, cada cuenta por pagar se controla en hojas de Excel. Con el tiempo, eso se vuelve frágil:</p>
+    <div class="rejilla rejilla-2">
+      <div class="tarjeta"><h3>Saldos a mano</h3><p>El saldo de cada factura se resta a mano después de cada abono. Un error de digitación cambia lo que se le debe a un proveedor y nadie lo nota hasta que reclama.</p></div>
+      <div class="tarjeta"><h3>Vencimientos que se escapan</h3><p>No hay avisos: una factura vencida se descubre tarde, con recargos o con un proveedor molesto. Lo mismo pasa con el CAI de cada proveedor, que tiene fecha límite.</p></div>
+      <div class="tarjeta"><h3>Sin historial confiable</h3><p>Corregir una celda borra lo que había antes. No queda constancia de quién registró un pago ni por qué se cambió un dato.</p></div>
+      <div class="tarjeta"><h3>Información sensible sin control</h3><p>Un archivo de Excel se copia y se reenvía sin restricción. Los datos financieros de proveedores quedan expuestos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="solucion">
+  <div class="contenedor">
+    <h2><span class="numero">2.</span>La solución</h2>
+    <p>Cuentas por Pagar es una aplicación web privada: solo entra quien tiene una cuenta autorizada, y cada persona ve únicamente las empresas que le corresponden. La analista registra facturas y pagos; la gerente revisa saldos y vencimientos. El sistema hace las cuentas que antes se hacían a mano, y las hace siempre igual.</p>
+    <p>La regla central es que <strong>el saldo nunca se escribe: se calcula</strong>. Cada vez que se consulta una factura, el sistema suma y resta todo lo que tiene registrado, y deja fuera lo anulado:</p>
+    <p class="formula">saldo = total bruto + recargos − pagos − notas de crédito</p>
+    <p>El servidor también recalcula el ISV, el total y el vencimiento de cada factura. Nunca acepta un total que venga del navegador, así que un formulario manipulado no puede guardar una cuenta mal sumada. Y nada se borra: un registro equivocado se <em>anula</em> con su motivo, y queda en el historial quién lo hizo y cuándo.</p>
+
+    <figure>
+      <svg viewBox="0 0 760 210" role="img" aria-labelledby="flujo-titulo">
+        <title id="flujo-titulo">Flujo: se registra la factura, se registra el pago y el saldo se recalcula solo</title>
+        <defs>
+          <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#2563eb"/></marker>
+        </defs>
+        <rect x="20" y="40" width="200" height="120" rx="14" fill="#e0ecff" stroke="#2563eb"/>
+        <text x="120" y="78" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2240">1. Factura</text>
+        <text x="120" y="104" text-anchor="middle" font-size="13" fill="#475569">Gravado L 10,000</text>
+        <text x="120" y="124" text-anchor="middle" font-size="13" fill="#475569">ISV 15 % = L 1,500</text>
+        <text x="120" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2240">Total L 11,500</text>
+        <line x1="225" y1="100" x2="275" y2="100" stroke="#2563eb" stroke-width="3" marker-end="url(#flecha)"/>
+        <rect x="280" y="40" width="200" height="120" rx="14" fill="#ffedd5" stroke="#c2410c"/>
+        <text x="380" y="78" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2240">2. Pago</text>
+        <text x="380" y="104" text-anchor="middle" font-size="13" fill="#475569">Cheque CHQ-0001</text>
+        <text x="380" y="124" text-anchor="middle" font-size="13" fill="#475569">Abono L 5,000</text>
+        <text x="380" y="144" text-anchor="middle" font-size="13" fill="#475569">Queda quién lo registró</text>
+        <line x1="485" y1="100" x2="535" y2="100" stroke="#2563eb" stroke-width="3" marker-end="url(#flecha)"/>
+        <rect x="540" y="40" width="200" height="120" rx="14" fill="#dcfce7" stroke="#15803d"/>
+        <text x="640" y="78" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2240">3. Saldo</text>
+        <text x="640" y="104" text-anchor="middle" font-size="13" fill="#475569">11,500 − 5,000</text>
+        <text x="640" y="128" text-anchor="middle" font-size="20" font-weight="700" fill="#15803d">L 6,500</text>
+        <text x="640" y="148" text-anchor="middle" font-size="13" fill="#475569">Estado: Parcial</text>
+        <text x="380" y="195" text-anchor="middle" font-size="13" fill="#475569">Nadie escribe el saldo: el sistema lo calcula cada vez</text>
+      </svg>
+      <figcaption>Figura 1. Del registro de la factura al saldo, con números ficticios.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="funcionalidades">
+  <div class="contenedor">
+    <h2><span class="numero">3.</span>Funcionalidades</h2>
+    <p>Las funciones marcadas como <span class="etiqueta lista">Lista</span> ya están publicadas y se pueden usar hoy. Las marcadas como <span class="etiqueta pronto">Próximamente</span> ya están diseñadas y tienen su base de datos preparada; se entregan en las siguientes versiones.</p>
+    <div class="rejilla rejilla-3">
+      <div class="tarjeta"><h3>Inicio de sesión <span class="etiqueta lista">Lista</span></h3><p>Acceso con correo y contraseña. Sin sesión no se ve ningún dato.</p></div>
+      <div class="tarjeta"><h3>Dos empresas <span class="etiqueta lista">Lista</span></h3><p>Un selector cambia entre las razones sociales; cada una con sus propios proveedores, facturas y pagos.</p></div>
+      <div class="tarjeta"><h3>Proveedores y CAI <span class="etiqueta lista">Lista</span></h3><p>Lista de proveedores con alertas cuando su CAI vence en 15 días (naranja) o en 7 (rojo).</p></div>
+      <div class="tarjeta"><h3>Facturas <span class="etiqueta lista">Lista</span></h3><p>Subtotal gravado y exento por separado; el ISV se cobra solo sobre lo gravado. Vencimiento y total calculados.</p></div>
+      <div class="tarjeta"><h3>Pagos <span class="etiqueta lista">Lista</span></h3><p>Un mismo cheque o transferencia paga varias facturas. Nunca más que el saldo, nunca dos veces el mismo cheque.</p></div>
+      <div class="tarjeta"><h3>Saldos y estados <span class="etiqueta lista">Lista</span></h3><p>Pendiente, Parcial, Vencida, Pagada o Anulada, siempre calculados. Totales separados en lempiras y en dólares.</p></div>
+      <div class="tarjeta"><h3>Anulaciones <span class="etiqueta lista">Lista</span></h3><p>Nada se borra. Se anula con motivo obligatorio y queda quién lo hizo.</p></div>
+      <div class="tarjeta"><h3>Sin conexión <span class="etiqueta lista">Lista</span></h3><p>Se instala como aplicación y muestra la última información guardada si se cae el internet.</p></div>
+      <div class="tarjeta"><h3>Notas de crédito y recargos <span class="etiqueta pronto">Próximamente</span></h3><p>Ligados a la factura original; ya cuentan en el saldo.</p></div>
+      <div class="tarjeta"><h3>Proveedor completo <span class="etiqueta pronto">Próximamente</span></h3><p>Código, RTN o NIT, límite y plazo de crédito, contacto y una tabla de CAI por rango.</p></div>
+      <div class="tarjeta"><h3>Alertas por correo <span class="etiqueta pronto">Próximamente</span></h3><p>Aviso diario del CAI que vence en 15 y en 7 días.</p></div>
+      <div class="tarjeta"><h3>Reportes y adjuntos <span class="etiqueta pronto">Próximamente</span></h3><p>Estado de cuenta por proveedor en Excel y la factura escaneada en PDF o imagen.</p></div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 760 362" role="img" aria-labelledby="pantalla-titulo">
+        <title id="pantalla-titulo">Vista de la pantalla de Facturas con datos ficticios</title>
+        <rect x="0" y="0" width="760" height="362" rx="14" fill="#f6f8fb"/>
+        <rect x="0" y="0" width="760" height="46" rx="14" fill="#0f2240"/>
+        <rect x="0" y="30" width="760" height="16" fill="#0f2240"/>
+        <text x="20" y="29" font-size="15" font-weight="700" fill="#fff">Cuentas por Pagar</text>
+        <rect x="560" y="11" width="180" height="24" rx="12" fill="#16305a"/>
+        <text x="650" y="28" text-anchor="middle" font-size="12" fill="#dbe6f7">Demo Norte ▾</text>
+        <rect x="0" y="46" width="150" height="316" fill="#fff"/>
+        <text x="20" y="80" font-size="13" fill="#475569">Proveedores</text>
+        <rect x="10" y="94" width="130" height="28" rx="8" fill="#0f2240"/>
+        <text x="20" y="113" font-size="13" font-weight="700" fill="#fff">Facturas</text>
+        <text x="20" y="146" font-size="13" fill="#475569">Pagos</text>
+        <text x="170" y="80" font-size="20" font-weight="700" fill="#0f2240">Facturas</text>
+        <rect x="170" y="94" width="130" height="54" rx="10" fill="#fff" stroke="#e2e8f0"/>
+        <text x="182" y="114" font-size="11" fill="#475569">Con saldo</text>
+        <text x="182" y="138" font-size="18" font-weight="700" fill="#0f2240">3</text>
+        <rect x="310" y="94" width="130" height="54" rx="10" fill="#fff" stroke="#e2e8f0"/>
+        <text x="322" y="114" font-size="11" fill="#475569">Vencidas</text>
+        <text x="322" y="138" font-size="18" font-weight="700" fill="#dc2626">1</text>
+        <rect x="450" y="94" width="140" height="54" rx="10" fill="#fff" stroke="#e2e8f0"/>
+        <text x="462" y="114" font-size="11" fill="#475569">Saldo en lempiras</text>
+        <text x="462" y="138" font-size="16" font-weight="700" fill="#0f2240">L 6,050.00</text>
+        <rect x="600" y="94" width="140" height="54" rx="10" fill="#fff" stroke="#e2e8f0"/>
+        <text x="612" y="114" font-size="11" fill="#475569">Saldo en dólares</text>
+        <text x="612" y="138" font-size="16" font-weight="700" fill="#0f2240">$ 920.00</text>
+        <rect x="170" y="162" width="570" height="184" rx="10" fill="#fff" stroke="#e2e8f0"/>
+        <text x="186" y="186" font-size="11" font-weight="700" fill="#475569">PROVEEDOR</text>
+        <text x="475" y="186" font-size="11" font-weight="700" fill="#475569">SALDO</text>
+        <text x="615" y="186" font-size="11" font-weight="700" fill="#475569">ESTADO</text>
+        <line x1="170" y1="196" x2="740" y2="196" stroke="#e2e8f0"/>
+        <text x="186" y="220" font-size="13" fill="#0f172a">Cables Demo · 000-001-01-00000101</text>
+        <text x="475" y="220" font-size="13" fill="#0f172a">L 0.00</text>
+        <rect x="611" y="207" width="62" height="20" rx="10" fill="#dcfce7"/><text x="642" y="221" text-anchor="middle" font-size="11" fill="#15803d">Pagada</text>
+        <text x="186" y="252" font-size="13" fill="#0f172a">Cables Demo · 000-001-01-00000102</text>
+        <text x="475" y="252" font-size="13" fill="#0f172a">L 2,600.00</text>
+        <rect x="611" y="239" width="62" height="20" rx="10" fill="#ffedd5"/><text x="642" y="253" text-anchor="middle" font-size="11" fill="#c2410c">Parcial</text>
+        <text x="186" y="284" font-size="13" fill="#0f172a">Imprenta Ejemplo · 000-001-01-00000045</text>
+        <text x="475" y="284" font-size="13" fill="#0f172a">$ 920.00</text>
+        <rect x="611" y="271" width="62" height="20" rx="10" fill="#fee2e2"/><text x="642" y="285" text-anchor="middle" font-size="11" fill="#dc2626">Vencida</text>
+        <text x="186" y="316" font-size="13" fill="#0f172a">Imprenta Ejemplo · 000-001-01-00000046</text>
+        <text x="475" y="316" font-size="13" fill="#0f172a">L 3,450.00</text>
+        <rect x="611" y="303" width="62" height="20" rx="10" fill="#e0ecff"/><text x="642" y="317" text-anchor="middle" font-size="11" fill="#2563eb">Pendiente</text>
+      </svg>
+      <figcaption>Figura 2. La pantalla de Facturas: indicadores arriba, cada factura con su saldo y su estado. Datos ficticios de la empresa demo.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="arquitectura">
+  <div class="contenedor">
+    <h2><span class="numero">4.</span>Arquitectura</h2>
+    <p>El sistema tiene tres partes que se despliegan juntas en Vercel y una base de datos en Supabase. La aplicación web no habla directo con la base: todo pasa por la API, que revisa la sesión, revisa que la persona pertenezca a la empresa y aplica las reglas del negocio.</p>
+    <div class="rejilla rejilla-2">
+      <div class="tarjeta"><h3>Capas separadas</h3><p>Las rutas solo traducen HTTP (estado y mensaje). Los servicios tienen la lógica y hablan con la base. Así cada regla vive en un solo lugar.</p></div>
+      <div class="tarjeta"><h3>Todo o nada</h3><p>Registrar un pago o anular una factura lo hace una función de PostgreSQL dentro de una transacción: si algo falla, no queda nada a medias. Además bloquea la factura para que dos pagos al mismo tiempo no se pasen del saldo.</p></div>
+      <div class="tarjeta"><h3>Seguridad por fila</h3><p>Las políticas RLS de la base limitan cada consulta a las empresas de la usuaria, como segunda defensa detrás de la API.</p></div>
+      <div class="tarjeta"><h3>Decisiones escritas</h3><p>Cada decisión importante tiene su registro (ADR) en el repositorio, con el porqué y las alternativas descartadas.</p></div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 760 300" role="img" aria-labelledby="arq-titulo">
+        <title id="arq-titulo">Arquitectura: navegador, aplicación web, API y Supabase</title>
+        <defs>
+          <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f2240"/></marker>
+        </defs>
+        <rect x="20" y="110" width="150" height="80" rx="14" fill="#fff" stroke="#0f2240"/>
+        <text x="95" y="145" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2240">Gerente y</text>
+        <text x="95" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2240">Analista</text>
+        <line x1="172" y1="150" x2="222" y2="150" stroke="#0f2240" stroke-width="2.5" marker-end="url(#punta)"/>
+        <rect x="200" y="20" width="330" height="260" rx="16" fill="#f6f8fb" stroke="#94a3b8" stroke-dasharray="6 5"/>
+        <text x="365" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">VERCEL (HTTPS)</text>
+        <rect x="228" y="62" width="274" height="80" rx="12" fill="#e0ecff" stroke="#2563eb"/>
+        <text x="365" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2240">Aplicación web (PWA)</text>
+        <text x="365" y="118" text-anchor="middle" font-size="12" fill="#475569">HTML, CSS y JavaScript sin build</text>
+        <line x1="365" y1="144" x2="365" y2="172" stroke="#0f2240" stroke-width="2.5" marker-end="url(#punta)"/>
+        <rect x="228" y="176" width="274" height="86" rx="12" fill="#ffedd5" stroke="#c2410c"/>
+        <text x="365" y="206" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2240">API · Node.js + Express</text>
+        <text x="365" y="228" text-anchor="middle" font-size="12" fill="#475569">rutas → servicios</text>
+        <text x="365" y="247" text-anchor="middle" font-size="12" fill="#475569">sesión, acceso por empresa, reglas</text>
+        <line x1="504" y1="219" x2="556" y2="219" stroke="#0f2240" stroke-width="2.5" marker-end="url(#punta)"/>
+        <rect x="560" y="20" width="180" height="260" rx="16" fill="#dcfce7" stroke="#15803d"/>
+        <text x="650" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2240">Supabase</text>
+        <rect x="578" y="66" width="144" height="56" rx="10" fill="#fff" stroke="#15803d"/>
+        <text x="650" y="91" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2240">Auth</text>
+        <text x="650" y="110" text-anchor="middle" font-size="11" fill="#475569">correo y contraseña</text>
+        <rect x="578" y="134" width="144" height="128" rx="10" fill="#fff" stroke="#15803d"/>
+        <text x="650" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2240">PostgreSQL</text>
+        <text x="650" y="182" text-anchor="middle" font-size="11" fill="#475569">tablas con RLS</text>
+        <text x="650" y="202" text-anchor="middle" font-size="11" fill="#475569">vista de saldos</text>
+        <text x="650" y="222" text-anchor="middle" font-size="11" fill="#475569">registrar_pago()</text>
+        <text x="650" y="242" text-anchor="middle" font-size="11" fill="#475569">anular_factura()</text>
+      </svg>
+      <figcaption>Figura 3. Contenedores del sistema. El navegador nunca toca la base de datos directamente.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tecnologias">
+  <div class="contenedor">
+    <h2><span class="numero">5.</span>Tecnologías</h2>
+    <table>
+      <thead><tr><th>Parte</th><th>Tecnología</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr><td>Aplicación web</td><td>HTML, CSS y JavaScript sin paso de build; PWA con service worker</td><td>Carga rápido, se instala en el teléfono y funciona sin conexión para consultar.</td></tr>
+        <tr><td>API</td><td>Node.js 20 y Express</td><td>Una sola fuente de reglas del negocio, separada en rutas y servicios.</td></tr>
+        <tr><td>Base de datos</td><td>PostgreSQL en Supabase</td><td>Transacciones, vistas, funciones y seguridad por fila para las reglas de dinero.</td></tr>
+        <tr><td>Autenticación</td><td>Supabase Auth</td><td>Sesiones seguras sin guardar contraseñas en el sistema.</td></tr>
+        <tr><td>Despliegue</td><td>Vercel</td><td>HTTPS, vista previa de cada cambio y política de seguridad de contenido (CSP).</td></tr>
+        <tr><td>Pruebas</td><td>Jest y Supertest; pruebas SQL en Supabase</td><td>Cobertura de la API arriba del 98 %, y cada regla comprobada con una prueba de sabotaje.</td></tr>
+        <tr><td>Calidad</td><td>GitHub Actions y SonarCloud</td><td>Ningún cambio entra a la rama principal sin pruebas y análisis en verde.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="manual">
+  <div class="contenedor">
+    <h2><span class="numero">6.</span>Manual de uso paso a paso</h2>
+    <p>Para probarlo, use la cuenta de demostración que se entrega con el proyecto. Todos los datos que verá son ficticios.</p>
+    <ol class="pasos">
+      <li><strong>Iniciar sesión</strong>Entre a <a href="https://gestion-cuentas-por-pagar.vercel.app/">gestion-cuentas-por-pagar.vercel.app</a>, escriba el correo y la contraseña, y presione «Iniciar sesión». Sin sesión, ninguna página muestra datos.</li>
+      <li><strong>Elegir la empresa</strong>Arriba, en el selector, elija la razón social con la que va a trabajar. Todo lo que ve después es solo de esa empresa; el sistema recuerda su elección.</li>
+      <li><strong>Revisar los proveedores</strong>En «Proveedores» aparece cada proveedor con su RTN, su contacto y el estado de su CAI. Un CAI en naranja vence en 15 días o menos; en rojo, en 7 días o menos, o ya venció.</li>
+      <li><strong>Registrar una factura</strong>En «Facturas», presione «Registrar factura». Elija el proveedor, escriba el número, la fecha, los días de crédito, la moneda y los subtotales gravado y exento. Antes de guardar, verá el vencimiento, el ISV y el total bruto calculados.</li>
+      <li><strong>Registrar un pago</strong>En «Pagos», presione «Registrar pago» y elija el proveedor: aparecen sus facturas pendientes, primero las vencidas. Marque las que paga ese cheque o transferencia, ajuste el monto de cada una si es un abono, y complete banco, cuenta y referencia.</li>
+      <li><strong>Ver el saldo actualizado</strong>Vuelva a «Facturas»: la factura pagada aparece como «Pagada» o «Parcial» con su nuevo saldo, y los totales de arriba ya lo reflejan, separados en lempiras y en dólares.</li>
+      <li><strong>Corregir un error</strong>Si una factura se registró mal y no tiene pagos, presione «Anular» y escriba el motivo. Queda visible, tachada y con su motivo; nunca se borra.</li>
+      <li><strong>Salir</strong>Presione «Salir». La sesión se cierra y se borran del dispositivo los datos guardados para leer sin conexión.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cliente">
+  <div class="contenedor">
+    <h2><span class="numero">7.</span>Cliente</h2>
+    <p>El sistema se construye para <strong>Grupo Multicables de Cortés</strong>, una empresa de telecomunicaciones de Choloma, Cortés, Honduras. Lo usan dos perfiles: la <strong>Gerente administrativa</strong>, que supervisa saldos, vencimientos y reportes, y la <strong>Analista contable</strong>, que registra proveedores, facturas y pagos.</p>
+    <p>Los requisitos salieron de conversaciones y correos con la Gerente administrativa. Las dudas se le enviaron por escrito y cada respuesta quedó anotada con su fecha antes de programarse: el 15 % de ISV editable, el tipo de cambio del Banco Central que no cambia documentos viejos, que un cheque puede pagar varias facturas, que nada se borra sino que se anula, las alertas del CAI a 15 y 7 días, y que las facturas separan lo gravado de lo exento.</p>
+    <p>Por confidencialidad, en el repositorio, en la demostración y en esta presentación solo hay datos ficticios. La información real de la empresa vive únicamente en su base de datos, detrás de una sesión.</p>
+  </div>
+</section>
+
+<section id="autor">
+  <div class="contenedor">
+    <h2><span class="numero">8.</span>Autor</h2>
+    <p><strong>Jeymi Turcios</strong> — estudiante de Ingeniería en Informática en CEUTEC. Proyecto final de la clase de Ingeniería de Software II.</p>
+    <p>El proyecto se trabajó como un producto real: requisitos confirmados con la cliente, decisiones de arquitectura documentadas, una rama por cambio y revisión antes de cada integración. Las pruebas se escriben primero y se ven fallar; después se rompe a propósito cada regla del negocio para comprobar que alguna prueba lo detecta. El desarrollo contó con asistencia de inteligencia artificial, siempre con la revisión y aprobación de la autora antes de integrar cualquier cambio.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="contenedor">
+    <p>Sistema en vivo: <a href="https://gestion-cuentas-por-pagar.vercel.app/">https://gestion-cuentas-por-pagar.vercel.app/</a></p>
+    <p>Repositorio: <a href="https://github.com/jeymiturcios/gestion-cuentas-por-pagar">https://github.com/jeymiturcios/gestion-cuentas-por-pagar</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
