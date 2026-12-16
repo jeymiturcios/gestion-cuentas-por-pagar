@@ -295,7 +295,7 @@ Para que ningún módulo prometido en el README se pierda:
 - Decisiones de la autora (13/12/2026): un recargo no se anula si el saldo quedaría negativo (`DEJA_SALDO_NEGATIVO`: primero se anula el pago); una nota anulada libera su número (índice único parcial `uq_notas_credito_numero_activa`); en una factura anulada no se registran notas ni recargos.
 - API anidada en Facturas (la sesión se revisa una vez): `GET /api/facturas/:id/movimientos`, `POST /api/facturas/:id/recargos`, `POST /api/facturas/:id/notas-credito` y `POST /api/facturas/:id/(recargos|notas-credito)/:movimiento/anular`.
 - Pantalla: botón "Detalle" en cada factura, con el desglose del saldo, la lista de recargos y notas, y sus formularios. El diálogo de anular es uno solo (`js/anular.js`) para facturas, recargos y notas.
-- Pendiente: anular pagos desde la pantalla (la base ya lo permite; falta la función, la API y el botón).
+- Anular pagos (16/12/2026): migración `09_anular_pago.sql` con `anular_pago` (todo o nada, bloquea las facturas del pago, deja la fila en `auditoria`; códigos `OK`, `SIN_MOTIVO`, `NO_EXISTE`, `YA_ANULADO`), ruta `POST /api/pagos/:id/anular` y botón en `/pagos`. Las cuatro rutas de anular (factura, pago, recargo y nota) comparten `rutas/anulacion.js`, y el diálogo lo crea `js/anular.js`.
 
 ### 10.6 Saldo y anulaciones
 

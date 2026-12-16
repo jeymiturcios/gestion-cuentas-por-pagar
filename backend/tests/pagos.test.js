@@ -260,3 +260,89 @@ describe('GET /api/pagos', () => {
     expect(respuesta.body.error).toBe('No se pudieron obtener los pagos');
   });
 });
+
+// Nada se borra: el pago se anula con motivo y la factura recupera su saldo
+// sola, porque el saldo se calcula (decisión 6 de la cliente).
+describe('POST /api/pagos/:id/anular', () => {
+  const anulacion = { empresa_id: 'empresa-1', motivo: '  Cheque registrado con el monto equivocado  ' };
+  const RUTA = '/api/pagos/pago-9/anular';
+
+  beforeEach(() => {
+    supabase.rpc.mockResolvedValue({ data: 'OK', error: null });
+  });
+
+  it('anula con la usuaria de la sesión y el motivo sin espacios de más', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION)
+      .send({ ...anulacion, usuario_id: 'otra-usuaria' });
+
+    expect(respuesta.statusCode).toBe(200);
+    expect(respuesta.body).toEqual({ mensaje: 'Pago anulado' });
+    expect(supabase.rpc).toHaveBeenCalledWith('anular_pago', {
+      p_pago_id: 'pago-9',
+      p_empresa_id: 'empresa-1',
+      p_usuario_id: 'usuaria-1',
+      p_motivo: 'Cheque registrado con el monto equivocado'
+    });
+  });
+
+  it('responde 400 sin motivo, sin llegar a la base', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION).send({ empresa_id: 'empresa-1', motivo: '   ' });
+
+    expect(respuesta.statusCode).toBe(400);
+    expect(respuesta.body.error).toBe('Escriba el motivo de la anulación');
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it('responde 400 sin empresa', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION).send({ motivo: 'Error' });
+
+    expect(respuesta.statusCode).toBe(400);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it('responde 403 en una empresa ajena, sin llegar a la base', async () => {
+    const respuesta = await request(app).post(RUTA).set(SESION).send({ ...anulacion, empresa_id: 'empresa-ajena' });
+
+    expect(respuesta.statusCode).toBe(403);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['SIN_MOTIVO', 400, 'Escriba el motivo de la anulación'],
+    ['NO_EXISTE', 404, 'El pago no existe en esta empresa'],
+    ['YA_ANULADO', 409, 'Este pago ya está anulado']
+  ])('traduce %s de la base a %i', async (codigo, estado, mensaje) => {
+    supabase.rpc.mockResolvedValue({ data: codigo, error: null });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(estado);
+    expect(respuesta.body.error).toBe(mensaje);
+  });
+
+  it('responde 404 si el id no es válido', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { code: '22P02', message: 'invalid input syntax for type uuid' } });
+
+    const respuesta = await request(app).post('/api/pagos/no-es-uuid/anular').set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(404);
+    expect(respuesta.body.error).toBe('El pago no existe en esta empresa');
+  });
+
+  it('responde 500 sin mostrar el error técnico si falla la base', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { code: 'XX000', message: 'detalle interno' } });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(500);
+    expect(respuesta.body.error).toBe('No se pudo anular el pago');
+  });
+
+  it('responde 500 si la base devuelve un código desconocido', async () => {
+    supabase.rpc.mockResolvedValue({ data: 'OTRA_COSA', error: null });
+
+    const respuesta = await request(app).post(RUTA).set(SESION).send(anulacion);
+
+    expect(respuesta.statusCode).toBe(500);
+  });
+});

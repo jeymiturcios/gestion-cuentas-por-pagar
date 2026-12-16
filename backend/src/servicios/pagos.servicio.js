@@ -3,6 +3,7 @@ const {
   MONEDAS, esFechaISO, esTextoConContenido, faltaTipoCambio, esMontoPositivo, tieneHastaDosDecimales
 } = require('./validaciones');
 const { nombreDeUsuario } = require('./formato');
+const { resultadoDeAnulacion } = require('./anulaciones');
 
 const FORMAS_PAGO = ['CHEQUE', 'TRANSFERENCIA'];
 const BANCOS = ['BAC', 'OCCIDENTE', 'ATLANTIDA', 'FICOHSA', 'BANPAIS', 'PROMERICA'];
@@ -71,6 +72,20 @@ async function registrarPago(datos, usuarioId) {
   return { data: error ? null : { id: data }, error };
 }
 
+// ---------- Anular ----------
+
+// La función anular_pago revisa y anula todo o nada, y devuelve un código:
+// OK, SIN_MOTIVO, NO_EXISTE o YA_ANULADO. Las facturas recuperan su saldo
+// solas, porque el saldo se calcula sin contar lo anulado.
+async function anularPago({ pagoId, empresaId, usuarioId, motivo }) {
+  return resultadoDeAnulacion(await supabase.rpc('anular_pago', {
+    p_pago_id: pagoId,
+    p_empresa_id: empresaId,
+    p_usuario_id: usuarioId,
+    p_motivo: motivo.trim()
+  }));
+}
+
 // ---------- Listar ----------
 
 const COLUMNAS_DE_PAGO = [
@@ -110,5 +125,6 @@ async function listarPagos(empresaId) {
 module.exports = {
   validarPago,
   registrarPago,
+  anularPago,
   listarPagos
 };

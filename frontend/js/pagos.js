@@ -97,9 +97,36 @@
     }).join(', ')));
     tr.appendChild(celda('Monto', monto(p.monto, p.moneda)));
     tr.appendChild(celda('Registrado por', p.registrado_por));
+    tr.appendChild(celdaDeAcciones(p));
 
     if (p.anulado_at) tr.className = 'fila-anulada';
     return tr;
+  }
+
+  // Un pago anulado ya no se puede anular: muestra el motivo en lugar del botón.
+  function celdaDeAcciones(p) {
+    const td = document.createElement('td');
+    td.dataset.etiqueta = 'Acciones';
+    td.className = 'celda-acciones';
+
+    td.appendChild(p.anulado_at
+      ? window.Portal.motivoDeAnulacion(p.motivo_anulacion)
+      : window.Portal.botonChico('Anular', 'Anular el pago ' + p.referencia, function () { abrirAnulacion(p); }));
+    return td;
+  }
+
+  function abrirAnulacion(p) {
+    window.Anular.abrir({
+      titulo: 'Anular pago',
+      detalle: FORMAS_DE_PAGO[p.forma_pago] + ' ' + p.referencia + ' de ' + (p.proveedor || 'proveedor') +
+        ' por ' + window.Portal.formatoMonto(p.monto, p.moneda) + '.',
+      aviso: 'El pago no se borra: queda en la lista tachado, con el motivo y quién lo anuló. ' +
+        'Sus facturas vuelven a tener saldo.',
+      textoBoton: 'Anular pago',
+      url: '/api/pagos/' + encodeURIComponent(p.id) + '/anular',
+      empresaId: window.Portal.empresaActual().id,
+      alAnular: recargar
+    });
   }
 
   function mostrarEstado(texto) {

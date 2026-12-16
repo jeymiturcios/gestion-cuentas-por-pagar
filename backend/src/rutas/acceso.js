@@ -4,4 +4,6 @@ function sinAccesoAEmpresa(req, empresaId) {
   return !req.usuario.empresas.includes(empresaId);
 }
 
-module.exports = { sinAccesoAEmpresa };
+const SIN_ACCESO = 'No tiene acceso a esa empresa';
+
+module.exports = { sinAccesoAEmpresa, SIN_ACCESO };

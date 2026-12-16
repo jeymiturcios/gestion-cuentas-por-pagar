@@ -14,14 +14,11 @@ const {
   anularMovimiento,
   listarMovimientos
 } = require('../servicios/movimientos.servicio');
-const { validarAnulacion } = require('../servicios/validaciones');
 const capturarErrores = require('../middlewares/capturarErrores');
-const { sinAccesoAEmpresa } = require('./acceso');
+const { sinAccesoAEmpresa, SIN_ACCESO } = require('./acceso');
+const { rutaDeAnular } = require('./anulacion');
 
 const router = express.Router({ mergeParams: true });
-
-const SIN_ACCESO = 'No tiene acceso a esa empresa';
-const SIN_MOTIVO = { estado: 400, cuerpo: { error: 'Escriba el motivo de la anulación' } };
 
 // Lo único que cambia entre recargos y notas de crédito: su tipo, sus
 // funciones y cómo se le explica cada resultado a la usuaria.
@@ -34,7 +31,6 @@ const MOVIMIENTOS = {
     falloAlAnular: 'No se pudo anular el recargo',
     anulacion: {
       OK: { estado: 200, cuerpo: { mensaje: 'Recargo anulado' } },
-      SIN_MOTIVO,
       NO_EXISTE: { estado: 404, cuerpo: { error: 'El recargo no existe en esta factura' } },
       YA_ANULADO: { estado: 409, cuerpo: { error: 'Este recargo ya está anulado' } },
       DEJA_SALDO_NEGATIVO: {
@@ -52,7 +48,6 @@ const MOVIMIENTOS = {
     falloAlAnular: 'No se pudo anular la nota de crédito',
     anulacion: {
       OK: { estado: 200, cuerpo: { mensaje: 'Nota de crédito anulada' } },
-      SIN_MOTIVO,
       NO_EXISTE: { estado: 404, cuerpo: { error: 'La nota de crédito no existe en esta factura' } },
       YA_ANULADO: { estado: 409, cuerpo: { error: 'Esta nota de crédito ya está anulada' } }
     }
@@ -91,28 +86,15 @@ function registrarEn(movimiento) {
 }
 
 function anularEn(movimiento) {
-  return capturarErrores(async (req, res) => {
-    const errorDeValidacion = validarAnulacion(req.body);
-    if (errorDeValidacion) {
-      return res.status(400).json({ error: errorDeValidacion });
-    }
-
-    if (sinAccesoAEmpresa(req, req.body.empresa_id)) {
-      return res.status(403).json({ error: SIN_ACCESO });
-    }
-
-    const { resultado, error } = await anularMovimiento({
+  return rutaDeAnular({
+    anular: (parametros, datos) => anularMovimiento({
       tipo: movimiento.tipo,
-      movimientoId: req.params.movimientoId,
-      facturaId: req.params.facturaId,
-      empresaId: req.body.empresa_id,
-      usuarioId: req.usuario.id,
-      motivo: req.body.motivo
-    });
-
-    const fallo = { estado: 500, cuerpo: { error: movimiento.falloAlAnular } };
-    const respuesta = (!error && movimiento.anulacion[resultado]) || fallo;
-    res.status(respuesta.estado).json(respuesta.cuerpo);
+      movimientoId: parametros.movimientoId,
+      facturaId: parametros.facturaId,
+      ...datos
+    }),
+    respuestas: movimiento.anulacion,
+    falloAlAnular: movimiento.falloAlAnular
   });
 }
 

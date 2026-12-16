@@ -116,6 +116,14 @@
     return boton;
   }
 
+  // Lo anulado no se borra: en lugar del botón Anular muestra su motivo.
+  function motivoDeAnulacion(motivo) {
+    const span = document.createElement('span');
+    span.className = 'celda-motivo';
+    span.textContent = 'Motivo: ' + motivo;
+    return span;
+  }
+
   function mostrarEstado(idElemento, texto) {
     $(idElemento).textContent = texto;
     $(idElemento).hidden = texto === '';
@@ -237,7 +245,7 @@
   }
 
   window.Portal = {
-    iniciar, api, empresaActual, celda, botonChico, mostrarEstado,
+    iniciar, api, empresaActual, celda, botonChico, motivoDeAnulacion, mostrarEstado,
     formatoFecha, formatoMonto, sumarPorMoneda, hoyISO, mostrarFalloInesperado
   };
 })();
