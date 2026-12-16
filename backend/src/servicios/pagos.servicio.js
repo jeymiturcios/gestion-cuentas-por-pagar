@@ -1,10 +1,11 @@
 const supabase = require('../supabase');
-const { MONEDAS, esNumero, esFechaISO, esTextoConContenido, faltaTipoCambio } = require('./validaciones');
+const {
+  MONEDAS, esFechaISO, esTextoConContenido, faltaTipoCambio, esMontoPositivo, tieneHastaDosDecimales
+} = require('./validaciones');
+const { nombreDeUsuario } = require('./formato');
 
 const FORMAS_PAGO = ['CHEQUE', 'TRANSFERENCIA'];
 const BANCOS = ['BAC', 'OCCIDENTE', 'ATLANTIDA', 'FICOHSA', 'BANPAIS', 'PROMERICA'];
-const CENTAVOS_POR_UNIDAD = 100;
-const TOLERANCIA_DECIMALES = 1e-6; // 10.01 * 100 da 1000.9999999999999 en JavaScript
 
 // ---------- Validación ----------
 
@@ -28,17 +29,12 @@ function validarDatosDelPago(datos) {
   return null;
 }
 
-function tieneHastaDosDecimales(monto) {
-  const centavos = monto * CENTAVOS_POR_UNIDAD;
-  return Math.abs(centavos - Math.round(centavos)) < TOLERANCIA_DECIMALES;
-}
-
 // Las mismas reglas las vuelve a revisar registrar_pago en la base; aquí se
 // revisan antes para responder rápido y con un mensaje claro.
 function validarAplicaciones(aplicaciones) {
   if (!Array.isArray(aplicaciones) || aplicaciones.length === 0) return 'Elija al menos una factura';
   if (aplicaciones.some((a) => !esTextoConContenido(a.factura_id))) return 'Elija al menos una factura';
-  if (aplicaciones.some((a) => !(esNumero(a.monto) && a.monto > 0))) return 'Los montos deben ser mayores que cero';
+  if (aplicaciones.some((a) => !esMontoPositivo(a.monto))) return 'Los montos deben ser mayores que cero';
   if (aplicaciones.some((a) => !tieneHastaDosDecimales(a.monto))) return 'Los montos pueden tener hasta 2 decimales';
 
   const facturas = new Set(aplicaciones.map((a) => a.factura_id));
@@ -92,7 +88,7 @@ function aplanarPago(pago) {
     ...datos,
     monto: Number(pago.monto),
     proveedor: proveedores ? proveedores.nombre_comercial : null,
-    registrado_por: registrado_por ? (registrado_por.nombre || registrado_por.email) : null,
+    registrado_por: nombreDeUsuario(registrado_por),
     facturas: (pago_aplicaciones || []).map((a) => ({
       numero_factura: a.facturas ? a.facturas.numero_factura : null,
       monto: Number(a.monto_aplicado)

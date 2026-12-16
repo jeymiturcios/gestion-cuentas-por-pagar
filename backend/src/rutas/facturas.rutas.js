@@ -3,11 +3,12 @@ const {
   validarFactura,
   crearFactura,
   listarFacturas,
-  validarAnulacion,
   anularFactura
 } = require('../servicios/facturas.servicio');
+const { validarAnulacion } = require('../servicios/validaciones');
 const capturarErrores = require('../middlewares/capturarErrores');
 const { sinAccesoAEmpresa } = require('./acceso');
+const rutasMovimientos = require('./movimientos.rutas');
 
 const router = express.Router();
 
@@ -96,5 +97,9 @@ router.post('/:id/anular', capturarErrores(async (req, res) => {
   const respuesta = (!error && RESPUESTAS_ANULACION[resultado]) || FALLO_AL_ANULAR;
   res.status(respuesta.estado).json(respuesta.cuerpo);
 }));
+
+// Notas de crédito y recargos de una factura: /api/facturas/:facturaId/...
+// Van dentro de este router para que la sesión se revise una sola vez.
+router.use('/:facturaId', rutasMovimientos);
 
 module.exports = router;

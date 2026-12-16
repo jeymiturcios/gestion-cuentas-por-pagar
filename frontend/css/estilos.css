@@ -880,6 +880,138 @@ body > .error:first-child {
   text-decoration: line-through;
 }
 
+/* El motivo de una factura anulada se lee normal, sin tachar */
+.celda-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.celda-motivo {
+  font-size: 0.82rem;
+  color: var(--tinta-2);
+}
+
+/* Detalle de la factura: de dónde sale el saldo, recargos y notas de crédito */
+.dialogo-ancho {
+  width: min(48rem, calc(100vw - 2rem));
+}
+
+.detalle-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.calculo.desglose {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.desglose dd {
+  white-space: nowrap;
+}
+
+.desglose-saldo dd {
+  color: var(--azul);
+}
+
+.movimientos {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.movimientos-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.movimientos-encabezado h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.formulario-movimiento {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+  background: var(--fondo-2);
+}
+
+.lista-movimientos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-movimientos:empty {
+  display: none;
+}
+
+.movimiento {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--borde);
+}
+
+.movimiento:first-child {
+  border-top: 0;
+}
+
+.movimiento div {
+  display: grid;
+}
+
+.movimiento small {
+  color: var(--tinta-2);
+}
+
+.movimiento-monto {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.movimiento > :last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Un movimiento anulado no se borra: queda tachado, con su motivo */
+.movimiento-anulado strong,
+.movimiento-anulado .movimiento-monto {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.estado-movimientos {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tinta-2);
+}
+
+@media (min-width: 640px) {
+  .calculo.desglose {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .movimiento {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .movimiento > :last-child {
+    grid-column: auto;
+  }
+}
+
 /* Registrar pago: lista de facturas del proveedor, cada una con su monto */
 .facturas-a-pagar {
   display: grid;

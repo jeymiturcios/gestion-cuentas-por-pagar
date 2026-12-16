@@ -164,11 +164,109 @@
     </form>
   </dialog>
 
+  <dialog id="dialogo-detalle" class="dialogo dialogo-ancho" aria-labelledby="titulo-dialogo-detalle">
+    <div class="dialogo-formulario">
+      <div class="detalle-encabezado">
+        <div>
+          <h2 id="titulo-dialogo-detalle">Factura</h2>
+          <p id="detalle-sub" class="portal-sub"></p>
+        </div>
+        <button id="boton-cerrar-detalle" class="boton boton-borde boton-chico" type="button">Cerrar</button>
+      </div>
+
+      <!-- De dónde sale el saldo: lo calcula la base, aquí solo se muestra. -->
+      <dl class="calculo desglose" aria-live="polite">
+        <div><dt>Total bruto</dt><dd id="detalle-total">—</dd></div>
+        <div><dt>+ Recargos</dt><dd id="detalle-recargos">—</dd></div>
+        <div><dt>− Pagos</dt><dd id="detalle-pagado">—</dd></div>
+        <div><dt>− Notas de crédito</dt><dd id="detalle-notas">—</dd></div>
+        <div class="desglose-saldo"><dt>= Saldo</dt><dd id="detalle-saldo">—</dd></div>
+      </dl>
+
+      <p id="detalle-anulada" class="alerta alerta-aviso" hidden>Factura anulada: no se le registran recargos ni notas de crédito.</p>
+
+      <section class="movimientos" aria-labelledby="titulo-recargos">
+        <div class="movimientos-encabezado">
+          <h3 id="titulo-recargos">Recargos e intereses</h3>
+          <button id="boton-agregar-recargo" class="boton boton-borde boton-chico" type="button">Agregar recargo</button>
+        </div>
+
+        <form id="formulario-recargo" class="formulario-movimiento" hidden>
+          <div class="formulario-rejilla">
+            <div class="campo">
+              <label for="campo-recargo-tipo">Tipo</label>
+              <select id="campo-recargo-tipo" required>
+                <option value="INTERES">Interés</option>
+                <option value="RECARGO">Recargo</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="campo-recargo-fecha">Fecha</label>
+              <input id="campo-recargo-fecha" type="date" required>
+            </div>
+            <div class="campo">
+              <label for="campo-recargo-monto">Monto</label>
+              <input id="campo-recargo-monto" type="number" min="0.01" step="0.01" required inputmode="decimal">
+            </div>
+            <div class="campo">
+              <label for="campo-recargo-concepto">Concepto <small>(opcional)</small></label>
+              <input id="campo-recargo-concepto" type="text" maxlength="200" autocomplete="off" placeholder="Pago atrasado">
+            </div>
+          </div>
+          <p id="error-recargo" class="alerta alerta-error" role="alert" hidden></p>
+          <div class="dialogo-acciones">
+            <button id="boton-cancelar-recargo" class="boton boton-borde boton-chico" type="button">Cancelar</button>
+            <button id="boton-guardar-recargo" class="boton boton-primario boton-chico" type="submit">Guardar recargo</button>
+          </div>
+        </form>
+
+        <ul id="lista-recargos" class="lista-movimientos"></ul>
+        <p id="estado-recargos" class="estado-movimientos" role="status"></p>
+      </section>
+
+      <section class="movimientos" aria-labelledby="titulo-notas">
+        <div class="movimientos-encabezado">
+          <h3 id="titulo-notas">Notas de crédito</h3>
+          <button id="boton-agregar-nota" class="boton boton-borde boton-chico" type="button">Agregar nota de crédito</button>
+        </div>
+
+        <form id="formulario-nota" class="formulario-movimiento" hidden>
+          <div class="formulario-rejilla">
+            <div class="campo">
+              <label for="campo-nota-numero">Número de la nota</label>
+              <input id="campo-nota-numero" type="text" maxlength="50" required autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="campo-nota-fecha">Fecha</label>
+              <input id="campo-nota-fecha" type="date" required>
+            </div>
+            <div class="campo">
+              <label for="campo-nota-monto">Importe <small id="ayuda-nota-monto"></small></label>
+              <input id="campo-nota-monto" type="number" min="0.01" step="0.01" required inputmode="decimal">
+            </div>
+            <div class="campo">
+              <label for="campo-nota-motivo">Motivo</label>
+              <input id="campo-nota-motivo" type="text" maxlength="200" required autocomplete="off" placeholder="Descuento, devolución…">
+            </div>
+          </div>
+          <p id="error-nota" class="alerta alerta-error" role="alert" hidden></p>
+          <div class="dialogo-acciones">
+            <button id="boton-cancelar-nota" class="boton boton-borde boton-chico" type="button">Cancelar</button>
+            <button id="boton-guardar-nota" class="boton boton-primario boton-chico" type="submit">Guardar nota de crédito</button>
+          </div>
+        </form>
+
+        <ul id="lista-notas" class="lista-movimientos"></ul>
+        <p id="estado-notas" class="estado-movimientos" role="status"></p>
+      </section>
+    </div>
+  </dialog>
+
   <dialog id="dialogo-anular" class="dialogo" aria-labelledby="titulo-dialogo-anular">
     <form id="formulario-anular" class="dialogo-formulario">
-      <h2 id="titulo-dialogo-anular">Anular factura</h2>
+      <h2 id="titulo-dialogo-anular">Anular</h2>
       <p id="anular-detalle" class="portal-sub"></p>
-      <p class="alerta alerta-aviso">La factura no se borra: queda en la lista como "Anulada", con el motivo y quién la anuló.</p>
+      <p id="anular-aviso" class="alerta alerta-aviso"></p>
 
       <div class="campo">
         <label for="campo-motivo-anulacion">Motivo de la anulación</label>
@@ -179,7 +277,7 @@
 
       <div class="dialogo-acciones">
         <button id="boton-cancelar-anular" class="boton boton-borde" type="button">Cancelar</button>
-        <button id="boton-confirmar-anular" class="boton boton-peligro" type="submit">Anular factura</button>
+        <button id="boton-confirmar-anular" class="boton boton-peligro" type="submit">Anular</button>
       </div>
     </form>
   </dialog>
@@ -190,7 +288,8 @@
   <script src="/js/sesion.js"></script>
   <script src="/js/portal.js"></script>
   <script src="/js/formulario-factura.js"></script>
-  <script src="/js/anular-factura.js"></script>
+  <script src="/js/anular.js"></script>
+  <script src="/js/detalle-factura.js"></script>
   <script src="/js/facturas.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
 </body>

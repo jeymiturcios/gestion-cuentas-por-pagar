@@ -289,6 +289,14 @@ Para que ningún módulo prometido en el README se pierda:
 - Tabla `notas_credito` (`factura_id`, `numero`, `fecha`, `motivo`, `monto`, `created_by`, anulación). El número no se repite por proveedor.
 - Una nota de crédito nunca supera el saldo de la factura (misma regla que los pagos, con el mismo bloqueo `for update`).
 
+### 10.5.1 Cómo quedó (PR 4, 13/12/2026)
+
+- Migración `08_notas_y_recargos.sql`: `registrar_recargo`, `registrar_nota_credito` y `anular_movimiento` (un solo código para recargos y notas; la tabla sale del tipo, nunca del navegador). Todas bloquean la factura con `for update` mediante `bloquear_factura_activa` y dejan la fila en `auditoria`.
+- Decisiones de la autora (13/12/2026): un recargo no se anula si el saldo quedaría negativo (`DEJA_SALDO_NEGATIVO`: primero se anula el pago); una nota anulada libera su número (índice único parcial `uq_notas_credito_numero_activa`); en una factura anulada no se registran notas ni recargos.
+- API anidada en Facturas (la sesión se revisa una vez): `GET /api/facturas/:id/movimientos`, `POST /api/facturas/:id/recargos`, `POST /api/facturas/:id/notas-credito` y `POST /api/facturas/:id/(recargos|notas-credito)/:movimiento/anular`.
+- Pantalla: botón "Detalle" en cada factura, con el desglose del saldo, la lista de recargos y notas, y sus formularios. El diálogo de anular es uno solo (`js/anular.js`) para facturas, recargos y notas.
+- Pendiente: anular pagos desde la pantalla (la base ya lo permite; falta la función, la API y el botón).
+
 ### 10.6 Saldo y anulaciones
 
 - La vista `facturas_saldo` pasa a calcular `saldo = total + recargos − pagos − notas de crédito`, sin contar lo anulado. **Es el único lugar** donde se calcula el saldo: `registrar_pago` y las notas de crédito lo leen de ahí.

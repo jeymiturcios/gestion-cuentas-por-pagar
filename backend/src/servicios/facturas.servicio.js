@@ -1,5 +1,6 @@
 const supabase = require('../supabase');
 const { MONEDAS, esNumero, esFechaISO, faltaTipoCambio } = require('./validaciones');
+const { resultadoDeAnulacion } = require('./anulaciones');
 
 const ISV_PREDETERMINADO = 15; // confirmado por la cliente (07/11/2026)
 
@@ -185,27 +186,15 @@ async function listarFacturas(empresaId, { proveedorId, conSaldo } = {}) {
   };
 }
 
-// El motivo es obligatorio (decisión de la autora, 10/12/2026).
-function validarAnulacion({ empresa_id, motivo }) {
-  if (!empresa_id) return 'La empresa es obligatoria';
-  if (typeof motivo !== 'string' || motivo.trim() === '') return 'Escriba el motivo de la anulación';
-  return null;
-}
-
 // La función anular_factura de la base revisa y anula todo o nada, y devuelve
 // un código: OK, SIN_MOTIVO, NO_EXISTE, YA_ANULADA o TIENE_MOVIMIENTOS.
 async function anularFactura({ facturaId, empresaId, usuarioId, motivo }) {
-  const { data, error } = await supabase.rpc('anular_factura', {
+  return resultadoDeAnulacion(await supabase.rpc('anular_factura', {
     p_factura_id: facturaId,
     p_empresa_id: empresaId,
     p_usuario_id: usuarioId,
     p_motivo: motivo
-  });
-
-  // Un id que no es un uuid válido no puede ser una factura de la empresa.
-  if (error && error.code === '22P02') return { resultado: 'NO_EXISTE', error: null };
-  if (error) return { resultado: null, error };
-  return { resultado: data, error: null };
+  }));
 }
 
 module.exports = {
@@ -213,6 +202,5 @@ module.exports = {
   validarFactura,
   crearFactura,
   listarFacturas,
-  validarAnulacion,
   anularFactura
 };
