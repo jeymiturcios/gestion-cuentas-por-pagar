@@ -19,7 +19,7 @@ declare
   demo_norte constant uuid := '10000000-0000-0000-0000-000000000001';
   demo_sur   constant uuid := '10000000-0000-0000-0000-000000000002';
   imprenta   constant uuid := '20000000-0000-0000-0000-000000000002';
-  redes_sur  constant uuid := '20000000-0000-0000-0000-000000000003';
+  ferreteria constant uuid := '20000000-0000-0000-0000-000000000003';
   cheque_03  constant uuid := '40000000-0000-0000-0000-000000000003';
   factura_11 constant uuid := '30000000-0000-0000-0000-000000000008';
   gerente    uuid := (select id from usuarios where email = 'gerente.demo@example.com');
@@ -34,7 +34,7 @@ begin
   end if;
 
   if (select saldo from facturas_saldo where id = factura_11) > 0 then
-    perform registrar_pago(demo_sur, redes_sur, date '2026-12-15', 'HNL', 1, 'CHEQUE', 'BAC', '0000-DEMO-05',
+    perform registrar_pago(demo_sur, ferreteria, date '2026-12-15', 'HNL', 1, 'CHEQUE', 'BAC', '0000-DEMO-05',
       'CHQ-DEMO-0005', 'Paga la factura que cubria el cheque anulado (dato de prueba)', gerente,
       jsonb_build_array(jsonb_build_object('factura_id', factura_11, 'monto', 1380)));
   end if;
