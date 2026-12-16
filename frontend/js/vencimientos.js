@@ -11,7 +11,6 @@
     en_7_dias: 'Ninguna factura vence en los próximos 7 días.',
     en_30_dias: 'Ninguna factura vence del día 8 al 30.'
   };
-  const MONEDAS = ['HNL', 'USD'];
 
   await window.Portal.iniciar({ alCambiarEmpresa: cargar });
 
@@ -53,15 +52,9 @@
 
   function pintarGrupo(clave, grupo) {
     $('kpi-' + clave).textContent = grupo.facturas.length;
-    $('total-' + clave).textContent = textoDeTotales(grupo.totales);
+    $('total-' + clave).textContent = window.Portal.textoDeTotales(grupo.totales);
     $('cuerpo-' + clave).replaceChildren.apply($('cuerpo-' + clave), grupo.facturas.map(filaDeFactura));
     window.Portal.mostrarEstado('estado-' + clave, grupo.facturas.length === 0 ? GRUPOS[clave] : '');
-  }
-
-  // Lempiras y dólares se muestran por separado; nunca se suman.
-  function textoDeTotales(totales) {
-    const conMonto = MONEDAS.filter(function (moneda) { return totales[moneda] > 0; });
-    return conMonto.map(function (moneda) { return window.Portal.formatoMonto(totales[moneda], moneda); }).join(' · ');
   }
 
   function filaDeFactura(f) {

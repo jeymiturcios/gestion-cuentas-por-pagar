@@ -17,7 +17,7 @@
 
   // Una sección sin ruta todavía no existe: se muestra como "Pronto".
   const SECCIONES = [
-    { nombre: 'Inicio', icono: 'inicio', ruta: null },
+    { nombre: 'Inicio', icono: 'inicio', ruta: '/inicio' },
     { nombre: 'Proveedores', icono: 'proveedores', ruta: '/admin' },
     { nombre: 'Facturas', icono: 'facturas', ruta: '/facturas' },
     { nombre: 'Pagos', icono: 'pagos', ruta: '/pagos' },
@@ -31,7 +31,7 @@
     '<a id="enlace-login" class="boton boton-primario" href="/" hidden>Ir a iniciar sesión</a>';
 
   const BARRA =
-    '<a class="marca" href="/admin" aria-label="Cuentas por Pagar, portal">' +
+    '<a class="marca" href="/inicio" aria-label="Cuentas por Pagar, portal">' +
       '<span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONOS.marca + '</svg></span>' +
       '<span class="marca-texto"><strong>Cuentas por Pagar</strong><small>Gestión financiera</small></span>' +
     '</a>' +

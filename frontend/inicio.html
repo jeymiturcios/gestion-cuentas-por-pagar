@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio · Cuentas por Pagar</title>
+  <meta name="description" content="Portal privado de Cuentas por Pagar. Requiere iniciar sesión con una cuenta autorizada.">
+  <meta name="theme-color" content="#0f2240">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-admin">
+  <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
+  <div id="portal" class="portal" hidden>
+    <div class="portal-cuerpo">
+      <main class="portal-principal" id="contenido">
+        <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
+
+        <div class="portal-encabezado">
+          <div>
+            <h1>Inicio</h1>
+            <p id="empresa-actual" class="portal-sub"></p>
+            <p id="fecha-corte" class="portal-sub"></p>
+          </div>
+          <a class="boton boton-primario encabezado-boton" href="/vencimientos">Ver vencimientos</a>
+        </div>
+
+        <div class="resumen">
+          <div class="resumen-tarjeta">
+            <span>Saldo por pagar</span>
+            <strong id="kpi-saldo" class="resumen-monto">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Vencido</span>
+            <strong id="kpi-vencido" class="resumen-monto rojo">—</strong>
+            <span id="detalle-vencido"></span>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Vence en los próximos 7 días</span>
+            <strong id="kpi-en-7-dias" class="resumen-monto naranja">—</strong>
+            <span id="detalle-en-7-dias"></span>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Proveedores con CAI por vencer (15 días)</span>
+            <strong id="kpi-cai" class="naranja">—</strong>
+            <span id="detalle-cai"></span>
+          </div>
+        </div>
+
+        <p id="estado-tabla" class="estado-tabla" role="status"></p>
+
+        <section class="tabla-tarjeta grupo-vencimiento" aria-labelledby="titulo-pagos">
+          <div class="grupo-vencimiento-encabezado">
+            <h2 id="titulo-pagos">Últimos pagos</h2>
+            <a class="boton boton-borde boton-chico" href="/pagos">Ver todos los pagos</a>
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Monto</th>
+                <th scope="col">Registrado por</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-pagos"></tbody>
+          </table>
+          <p id="estado-pagos" class="estado-movimientos" role="status"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
+  <script src="/vendor/supabase-2.119.2.js"></script>
+  <script src="/js/sesion.js"></script>
+  <script src="/js/portal.js"></script>
+  <script src="/js/cai-proveedor.js"></script>
+  <script src="/js/inicio.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
+</body>
+</html>

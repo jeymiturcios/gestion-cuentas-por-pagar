@@ -26,7 +26,7 @@
   // Si ya hay sesion, no tiene sentido mostrar el formulario.
   window.Sesion.obtenerSesion()
     .then(function (sesion) {
-      if (sesion) window.location.replace('/admin');
+      if (sesion) window.location.replace('/inicio');
     })
     .catch(function () {
       mostrarError('El servicio de inicio de sesión no está disponible. Intente de nuevo en unos minutos.');
@@ -60,7 +60,7 @@
 
       // Sesión nueva, datos nuevos: no se hereda la copia sin conexión de otra cuenta.
       if ('caches' in window) await caches.delete('cxp-datos-v1').catch(function () { /* nada que borrar */ });
-      window.location.replace('/admin');
+      window.location.replace('/inicio');
     } catch (e) {
       mostrarError('No se pudo conectar. Revise su conexión e intente de nuevo.');
       ocupado(false);

@@ -147,6 +147,14 @@
     return centavos / 100;
   }
 
+  // Totales que ya sumó el servidor ({ HNL, USD }): cada moneda por su lado,
+  // solo las que tienen monto. Sin ningún monto se muestra L 0.00.
+  function textoDeTotales(totales) {
+    const conMonto = ['HNL', 'USD'].filter(function (moneda) { return totales[moneda] > 0; });
+    if (conMonto.length === 0) return formatoMonto(0, 'HNL');
+    return conMonto.map(function (moneda) { return formatoMonto(totales[moneda], moneda); }).join(' · ');
+  }
+
   // La fecha de hoy en la hora de Honduras, como la escribe un <input type="date">.
   function hoyISO() {
     const hoy = new Date();
@@ -246,6 +254,6 @@
 
   window.Portal = {
     iniciar, api, empresaActual, celda, botonChico, motivoDeAnulacion, mostrarEstado,
-    formatoFecha, formatoMonto, sumarPorMoneda, hoyISO, mostrarFalloInesperado
+    formatoFecha, formatoMonto, sumarPorMoneda, textoDeTotales, hoyISO, mostrarFalloInesperado
   };
 })();
