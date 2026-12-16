@@ -51,6 +51,10 @@ router.post('/', capturarErrores(async (req, res) => {
     return res.status(400).json({ error: 'El proveedor no existe en esta empresa' });
   }
 
+  if (error && error.code === 'PROVEEDOR_INACTIVO') {
+    return res.status(400).json({ error: 'El proveedor está desactivado: actívelo para registrarle facturas' });
+  }
+
   if (error && error.code === '23505') {
     return res.status(409).json({ error: 'Esa factura ya está registrada para este proveedor' });
   }

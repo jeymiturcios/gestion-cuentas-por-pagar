@@ -5,6 +5,7 @@
 -- ni de sus proveedores en este archivo.
 -- Idempotente: ids fijos + "on conflict do nothing", se puede
 -- correr varias veces sin duplicar filas.
+-- Requiere las migraciones hasta la 10 (codigo y tabla de CAI).
 -- ============================================================
 
 begin;
@@ -15,31 +16,42 @@ insert into empresas (id, razon_social, nombre_comercial, rtn) values
   ('10000000-0000-0000-0000-000000000002', 'Conexion Demo Sur S.A.',          'Demo Sur',   '08019000000002')
 on conflict (id) do nothing;
 
--- Proveedores (4): dos por empresa, todos con CAI
+-- Proveedores (4): dos por empresa, todos locales y con CAI
 insert into proveedores (
-  id, empresa_id, razon_social, nombre_comercial, rtn, telefono, email,
-  cai, cai_rango_desde, cai_rango_hasta, cai_fecha_limite
+  id, empresa_id, codigo, razon_social, nombre_comercial, rtn, telefono, email
 ) values
-  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'PROV-0001',
    'Distribuidora de Cable Ficticia S.A.', 'Cables Demo', '08019999000011',
-   '2200-0001', 'ventas@cables-demo.test',
-   'A1B2C3-D4E5F6-0A1B2C-3D4E5F-6A7B8C-9D', '000-001-01-00000001', '000-001-01-00005000', '2027-01-15'),
+   '2200-0001', 'ventas@cables-demo.test'),
 
-  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001',
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'PROV-0002',
    'Imprenta Ejemplo S. de R.L.', 'Imprenta Ejemplo', '08019999000022',
-   '2200-0002', 'facturacion@imprenta-ejemplo.test',
-   'B2C3D4-E5F6A7-1B2C3D-4E5F6A-7B8C9D-0E', '000-001-01-00000001', '000-001-01-00001000', '2027-06-30'),
+   '2200-0002', 'facturacion@imprenta-ejemplo.test'),
 
-  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000002',
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000002', 'PROV-0001',
    'Ferreteria Demo Sur S.A.', 'Ferreteria Demo', '08019999000033',
-   '2200-0003', 'cobros@ferreteria-demo.test',
-   'C3D4E5-F6A7B8-2C3D4E-5F6A7B-8C9D0E-1F', '000-002-01-00000001', '000-002-01-00002000', '2027-08-31'),
+   '2200-0003', 'cobros@ferreteria-demo.test'),
 
-  ('20000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000002',
+  ('20000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000002', 'PROV-0002',
    'Servicios Electricos Prueba S. de R.L.', 'Electricos Prueba', '08019999000044',
-   '2200-0004', 'admin@electricos-prueba.test',
-   'D4E5F6-A7B8C9-3D4E5F-6A7B8C-9D0E1F-2A', '000-001-01-00000500', '000-001-01-00001500', '2027-05-31')
+   '2200-0004', 'admin@electricos-prueba.test')
 on conflict (id) do nothing;
+
+-- Su CAI (migracion 10). No se repite si ya estaba (por ejemplo, copiado
+-- por la migracion desde las columnas viejas).
+insert into proveedor_cai (empresa_id, proveedor_id, cai, rango_desde, rango_hasta, fecha_limite)
+select v.empresa_id, v.proveedor_id, v.cai, v.desde, v.hasta, v.limite
+from (values
+  ('10000000-0000-0000-0000-000000000001'::uuid, '20000000-0000-0000-0000-000000000001'::uuid,
+   'A1B2C3-D4E5F6-0A1B2C-3D4E5F-6A7B8C-9D', '000-001-01-00000001', '000-001-01-00005000', date '2027-01-15'),
+  ('10000000-0000-0000-0000-000000000001'::uuid, '20000000-0000-0000-0000-000000000002'::uuid,
+   'B2C3D4-E5F6A7-1B2C3D-4E5F6A-7B8C9D-0E', '000-001-01-00000001', '000-001-01-00001000', date '2027-06-30'),
+  ('10000000-0000-0000-0000-000000000002'::uuid, '20000000-0000-0000-0000-000000000003'::uuid,
+   'C3D4E5-F6A7B8-2C3D4E-5F6A7B-8C9D0E-1F', '000-002-01-00000001', '000-002-01-00002000', date '2027-08-31'),
+  ('10000000-0000-0000-0000-000000000002'::uuid, '20000000-0000-0000-0000-000000000004'::uuid,
+   'D4E5F6-A7B8C9-3D4E5F-6A7B8C-9D0E1F-2A', '000-001-01-00000500', '000-001-01-00001500', date '2027-05-31')
+) as v(empresa_id, proveedor_id, cai, desde, hasta, limite)
+where not exists (select 1 from proveedor_cai c where c.proveedor_id = v.proveedor_id and c.cai = v.cai);
 
 -- Facturas (5): vencidas, vigentes, en lempiras y en dolares.
 -- El vencimiento se calcula: fecha de la factura + dias de credito.

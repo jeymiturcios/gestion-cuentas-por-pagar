@@ -8,7 +8,7 @@
 --     el jueves 17/12/2026.
 -- Saldos esperados: database/pruebas/seed_04_movimientos_demo.sql
 -- TODOS los datos son ficticios (nombres, RTN, CAI, cuentas y cheques).
--- Requiere: seed/01 a seed/03 y las migraciones hasta la 08.
+-- Requiere: seed/01 a seed/03 y las migraciones hasta la 10.
 -- Se inserta directo (no con las funciones) para fijar los ids.
 -- Idempotente: ids fijos + "on conflict do nothing".
 -- ============================================================
@@ -18,19 +18,27 @@ begin;
 -- ---------- Proveedores con el CAI por vencer (Demo Norte) ----------
 -- El jueves 17/12: 6 dias (rojo, <= 7) y 12 dias (naranja, <= 15).
 insert into proveedores (
-  id, empresa_id, razon_social, nombre_comercial, rtn, telefono, email,
-  cai, cai_rango_desde, cai_rango_hasta, cai_fecha_limite
+  id, empresa_id, codigo, razon_social, nombre_comercial, rtn, telefono, email
 ) values
-  ('20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000001',
+  ('20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000001', 'PROV-0003',
    'Papeleria Ficticia S.A.', 'Papeleria Demo', '08019999000055',
-   '2200-0005', 'ventas@papeleria-demo.test',
-   'E5F6A7-B8C9D0-4E5F6A-7B8C9D-0E1F2A-3B', '000-001-01-00000001', '000-001-01-00000500', '2026-12-23'),
+   '2200-0005', 'ventas@papeleria-demo.test'),
 
-  ('20000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000001',
+  ('20000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000001', 'PROV-0004',
    'Transportes Ejemplo S. de R.L.', 'Transportes Ejemplo', '08019999000066',
-   '2200-0006', 'cobros@transportes-ejemplo.test',
-   'F6A7B8-C9D0E1-5F6A7B-8C9D0E-1F2A3B-4C', '000-003-01-00000001', '000-003-01-00001000', '2026-12-29')
+   '2200-0006', 'cobros@transportes-ejemplo.test')
 on conflict (id) do nothing;
+
+-- Su CAI (migracion 10). No se repite si ya estaba.
+insert into proveedor_cai (empresa_id, proveedor_id, cai, rango_desde, rango_hasta, fecha_limite)
+select '10000000-0000-0000-0000-000000000001', v.proveedor_id, v.cai, v.desde, v.hasta, v.limite
+from (values
+  ('20000000-0000-0000-0000-000000000005'::uuid, 'E5F6A7-B8C9D0-4E5F6A-7B8C9D-0E1F2A-3B',
+   '000-001-01-00000001', '000-001-01-00000500', date '2026-12-23'),
+  ('20000000-0000-0000-0000-000000000006'::uuid, 'F6A7B8-C9D0E1-5F6A7B-8C9D0E-1F2A3B-4C',
+   '000-003-01-00000001', '000-003-01-00001000', date '2026-12-29')
+) as v(proveedor_id, cai, desde, hasta, limite)
+where not exists (select 1 from proveedor_cai c where c.proveedor_id = v.proveedor_id and c.cai = v.cai);
 
 -- ---------- Facturas nuevas ----------
 -- ...47 (Demo Norte): L 5,000 gravado + L 2,000 exento + ISV 750 = L 7,750.

@@ -42,8 +42,8 @@ begin
   insert into empresas (id, razon_social, nombre_comercial, rtn)
   values (empresa, 'Empresa Prueba Saldo S. de R.L.', 'Prueba Saldo', '09999999999991');
 
-  insert into proveedores (id, empresa_id, razon_social, nombre_comercial, rtn)
-  values (proveedor, empresa, 'Proveedor Prueba S.A.', 'Proveedor Prueba', '09999999999992');
+  insert into proveedores (id, empresa_id, codigo, razon_social, nombre_comercial, rtn)
+  values (proveedor, empresa, 'PRB-1', 'Proveedor Prueba S.A.', 'Proveedor Prueba', '09999999999992');
 
   -- A: con movimientos activos y anulados.  B: se anula.  C: vencida sin movimientos.
   insert into facturas (

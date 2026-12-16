@@ -153,3 +153,4 @@ vite.config.ts.timestamp-*
 .vercel
 .env*.local
 AGENTS.md
+capturas/1-pipeline-verde.png
