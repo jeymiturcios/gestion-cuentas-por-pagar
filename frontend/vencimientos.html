@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vencimientos · Cuentas por Pagar</title>
+  <meta name="description" content="Portal privado de Cuentas por Pagar. Requiere iniciar sesión con una cuenta autorizada.">
+  <meta name="theme-color" content="#0f2240">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-admin">
+  <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
+  <div id="portal" class="portal" hidden>
+    <div class="portal-cuerpo">
+      <main class="portal-principal" id="contenido">
+        <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
+
+        <div class="portal-encabezado">
+          <div>
+            <h1>Vencimientos</h1>
+            <p id="empresa-actual" class="portal-sub"></p>
+            <p id="fecha-corte" class="portal-sub"></p>
+          </div>
+        </div>
+
+        <div class="resumen">
+          <div class="resumen-tarjeta">
+            <span>Vencidas</span>
+            <strong id="kpi-vencidas" class="rojo">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Vencen en 7 días</span>
+            <strong id="kpi-en_7_dias" class="naranja">—</strong>
+          </div>
+          <div class="resumen-tarjeta">
+            <span>Vencen en 30 días</span>
+            <strong id="kpi-en_30_dias">—</strong>
+          </div>
+        </div>
+
+        <p id="estado-tabla" class="estado-tabla" role="status"></p>
+
+        <section class="tabla-tarjeta grupo-vencimiento" aria-labelledby="titulo-vencidas">
+          <div class="grupo-vencimiento-encabezado">
+            <h2 id="titulo-vencidas">Vencidas</h2>
+            <span id="total-vencidas" class="grupo-vencimiento-total"></span>
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Saldo</th>
+                <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-vencidas"></tbody>
+          </table>
+          <p id="estado-vencidas" class="estado-movimientos" role="status"></p>
+        </section>
+
+        <section class="tabla-tarjeta grupo-vencimiento" aria-labelledby="titulo-en_7_dias">
+          <div class="grupo-vencimiento-encabezado">
+            <h2 id="titulo-en_7_dias">Vencen en los próximos 7 días</h2>
+            <span id="total-en_7_dias" class="grupo-vencimiento-total"></span>
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Saldo</th>
+                <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-en_7_dias"></tbody>
+          </table>
+          <p id="estado-en_7_dias" class="estado-movimientos" role="status"></p>
+        </section>
+
+        <section class="tabla-tarjeta grupo-vencimiento" aria-labelledby="titulo-en_30_dias">
+          <div class="grupo-vencimiento-encabezado">
+            <h2 id="titulo-en_30_dias">Vencen del día 8 al 30</h2>
+            <span id="total-en_30_dias" class="grupo-vencimiento-total"></span>
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Saldo</th>
+                <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-en_30_dias"></tbody>
+          </table>
+          <p id="estado-en_30_dias" class="estado-movimientos" role="status"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
+  <script src="/vendor/supabase-2.119.2.js"></script>
+  <script src="/js/sesion.js"></script>
+  <script src="/js/portal.js"></script>
+  <script src="/js/vencimientos.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
+</body>
+</html>

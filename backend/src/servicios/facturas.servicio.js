@@ -2,12 +2,9 @@ const supabase = require('../supabase');
 const { MONEDAS, esNumero, esFechaISO, faltaTipoCambio } = require('./validaciones');
 const { resultadoDeAnulacion } = require('./anulaciones');
 const { caiQueCubre } = require('./cai.servicio');
+const { aCentavos } = require('./montos');
 
 const ISV_PREDETERMINADO = 15; // confirmado por la cliente (07/11/2026)
-
-function aCentavos(monto) {
-  return Math.round(monto * 100);
-}
 
 // El ISV se cobra solo sobre lo gravado; el exento se suma al total bruto
 // sin impuesto (decisión 9 de la cliente).

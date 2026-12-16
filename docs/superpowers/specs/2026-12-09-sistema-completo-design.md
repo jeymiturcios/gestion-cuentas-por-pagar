@@ -159,7 +159,7 @@ Todo se apoya en lo de la Fase 1: `portal.js`, el servicio de facturas (saldo y 
 
 ### 9.2 Vencimientos (`/vencimientos`)
 
-- Usa `GET /api/facturas?con_saldo=true`; no necesita API nueva.
+- `GET /api/vencimientos?empresa_id` (16/12/2026): el servidor toma las facturas con saldo y las clasifica con la fecha de hoy en Honduras. Se hizo en el backend y no en el navegador para probar la regla con Jest y para que Inicio (9.5) use la misma clasificación.
 - Agrupa las facturas en **Vencidas**, **Vencen en 7 días** y **Vencen en 30 días**, cada una con el total por moneda.
 - Cada fila tiene **Registrar pago**, que abre `/pagos` con el proveedor y la factura ya marcados (`/pagos?proveedor=…&factura=…`).
 - Los plazos de 7 y 30 días quedan como constantes, igual que `DIAS_AVISO_CAI` **(por confirmar con la cliente)**.

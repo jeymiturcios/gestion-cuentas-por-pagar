@@ -856,6 +856,32 @@ body > .error:first-child {
 }
 
 /* =========================================================
+   Vencimientos: un bloque por grupo, con su total
+   ========================================================= */
+.grupo-vencimiento {
+  margin-bottom: 1.25rem;
+}
+
+.grupo-vencimiento-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.grupo-vencimiento-encabezado h2 {
+  font-size: 1.05rem;
+}
+
+.grupo-vencimiento-total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================================================
    Facturas: filtros, montos y diálogo de registro
    ========================================================= */
 .encabezado-boton {

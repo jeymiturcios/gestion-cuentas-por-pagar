@@ -21,7 +21,7 @@
     { nombre: 'Proveedores', icono: 'proveedores', ruta: '/admin' },
     { nombre: 'Facturas', icono: 'facturas', ruta: '/facturas' },
     { nombre: 'Pagos', icono: 'pagos', ruta: '/pagos' },
-    { nombre: 'Vencimientos', icono: 'vencimientos', ruta: null },
+    { nombre: 'Vencimientos', icono: 'vencimientos', ruta: '/vencimientos' },
     { nombre: 'Reportes', icono: 'reportes', ruta: null }
   ];
 

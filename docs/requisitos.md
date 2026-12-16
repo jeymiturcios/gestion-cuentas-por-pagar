@@ -150,3 +150,10 @@ las decisiones 3 y 8):
 - Un proveedor o un CAI no se borra: se desactiva (deja de usarse en facturas
   nuevas y alertas, su historial sigue visible) y se puede volver a activar.
   Lo pueden hacer la Gerente y la Analista.
+
+Vencimientos de facturas (decisión de la autora, 16/12/2026, **por confirmar
+con la cliente**):
+
+- La pantalla de Vencimientos agrupa las facturas con saldo en: vencidas,
+  vencen en los próximos 7 días (desde hoy) y vencen del día 8 al 30.
+- La fecha de corte es la fecha de hoy en Honduras.
