@@ -5,6 +5,7 @@
   const $ = function (id) { return document.getElementById(id); };
   const CLAVE_EMPRESA = 'cxp.empresa';
   const CACHE_DATOS = 'cxp-datos-v1'; // el mismo nombre que usa sw.js (ADR-007)
+  const ESPERA_PARA_LIBERAR_MS = 1000; // el navegador ya empezó la descarga
 
   const formatoFechaCorta = new Intl.DateTimeFormat('es-HN', { day: '2-digit', month: 'short', year: 'numeric' });
   const formatoFechaHora = new Intl.DateTimeFormat('es-HN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -46,9 +47,11 @@
 
   // ---------- Llamadas a la API ----------
 
-  async function api(ruta, opciones) {
-    const { metodo = 'GET', cuerpo } = opciones || {};
-    const encabezados = { Authorization: 'Bearer ' + sesion.access_token, Accept: 'application/json' };
+  // Llama a la API con la sesión y traduce los errores en un mensaje para la
+  // usuaria. Devuelve la respuesta tal cual: JSON (api) o un archivo (descargar).
+  async function pedir(ruta, opciones) {
+    const { metodo = 'GET', cuerpo, acepta = 'application/json' } = opciones || {};
+    const encabezados = { Authorization: 'Bearer ' + sesion.access_token, Accept: acepta };
     if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
     let respuesta;
@@ -77,7 +80,24 @@
     }
 
     avisoSinConexion(respuesta.headers.get('X-Guardado-En'));
-    return respuesta.json();
+    return respuesta;
+  }
+
+  async function api(ruta, opciones) {
+    return (await pedir(ruta, opciones)).json();
+  }
+
+  // Un archivo de la API (el Excel) necesita la sesión, por eso no es un
+  // enlace común: se pide, se arma un enlace temporal y se hace clic.
+  // El nombre del archivo lo pone el servidor.
+  async function descargar(ruta) {
+    const respuesta = await pedir(ruta, { acepta: '*/*' });
+    const nombre = /filename="([^"]+)"/.exec(respuesta.headers.get('Content-Disposition') || '');
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(await respuesta.blob());
+    enlace.download = nombre ? nombre[1] : 'reporte.xlsx';
+    enlace.click();
+    setTimeout(function () { URL.revokeObjectURL(enlace.href); }, ESPERA_PARA_LIBERAR_MS);
   }
 
   // El id que viaja a la API sale de la lista que entregó el servidor, no del
@@ -253,7 +273,7 @@
   }
 
   window.Portal = {
-    iniciar, api, empresaActual, celda, botonChico, motivoDeAnulacion, mostrarEstado,
+    iniciar, api, descargar, empresaActual, celda, botonChico, motivoDeAnulacion, mostrarEstado,
     formatoFecha, formatoMonto, sumarPorMoneda, textoDeTotales, hoyISO, mostrarFalloInesperado
   };
 })();

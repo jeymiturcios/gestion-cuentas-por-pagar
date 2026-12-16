@@ -157,3 +157,15 @@ con la cliente**):
 - La pantalla de Vencimientos agrupa las facturas con saldo en: vencidas,
   vencen en los próximos 7 días (desde hoy) y vencen del día 8 al 30.
 - La fecha de corte es la fecha de hoy en Honduras.
+
+Reportes (decisión de la autora, 16/12/2026, sobre la sección 3):
+
+- Los tramos de mora son los del estado de cuenta de ejemplo de la cliente:
+  no vencido, 1 a 30, 31 a 60, 61 a 90 y más de 90 días (el ejemplo dice
+  "más de 91"; se toma como "más de 90" para que el día 91 tenga tramo).
+- Cada moneda es una cuenta aparte en el estado de cuenta: lempiras y dólares
+  no se suman.
+- El estado de cuenta se puede sacar a cualquier fecha de corte: solo cuenta
+  las facturas y los movimientos con fecha hasta ese día, sin lo anulado.
+- Se exporta a Excel el estado de cuenta (lo que pide la sección 3); el balance
+  y las facturas pendientes se ven en pantalla.

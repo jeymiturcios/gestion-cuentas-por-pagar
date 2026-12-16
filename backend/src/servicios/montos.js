@@ -2,16 +2,22 @@
 // 0.30000000000000004, y en un total eso termina en un centavo de diferencia.
 
 const CENTAVOS_POR_UNIDAD = 100;
+const MONEDAS = ['HNL', 'USD'];
 
 function aCentavos(monto) {
   return Math.round(monto * CENTAVOS_POR_UNIDAD);
 }
 
-// Lempiras y dólares nunca se suman entre sí: un total por cada moneda.
-function sumarPorMoneda(lista, campo) {
-  const centavos = { HNL: 0, USD: 0 };
-  lista.forEach((fila) => { centavos[fila.moneda] += aCentavos(fila[campo]); });
-  return { HNL: centavos.HNL / CENTAVOS_POR_UNIDAD, USD: centavos.USD / CENTAVOS_POR_UNIDAD };
+// Suma un campo de una lista que ya es de una sola moneda.
+function sumar(lista, campo) {
+  return lista.reduce((suma, fila) => suma + aCentavos(fila[campo]), 0) / CENTAVOS_POR_UNIDAD;
 }
 
-module.exports = { aCentavos, sumarPorMoneda };
+// Lempiras y dólares nunca se suman entre sí: un total por cada moneda.
+function sumarPorMoneda(lista, campo) {
+  return Object.fromEntries(MONEDAS.map((moneda) =>
+    [moneda, sumar(lista.filter((fila) => fila.moneda === moneda), campo)]
+  ));
+}
+
+module.exports = { MONEDAS, aCentavos, sumar, sumarPorMoneda };
