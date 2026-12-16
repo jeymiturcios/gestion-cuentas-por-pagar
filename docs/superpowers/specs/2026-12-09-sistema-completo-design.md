@@ -279,6 +279,11 @@ Para que ningún módulo prometido en el README se pierda:
 - En el sistema: estados "Vence en ≤ 15 días" (naranja) y "Vence en ≤ 7 días" (rojo), con constantes `DIAS_AVISO_CAI = [15, 7]` en un solo lugar.
 - Por correo: una ruta `POST /api/tareas/avisos-cai`, protegida con un secreto, que una **tarea programada de Vercel** (*cron*) llama una vez al día. Revisa los CAI que vencen exactamente en 15 o en 7 días y manda un correo a las usuarias de la empresa. El envío usa un servicio de correo (por ejemplo Resend), **que requiere crear una cuenta y una llave: eso lo hace la autora**.
 
+**Cómo quedó (15/12/2026):**
+- `GET /api/tareas/avisos-cai`, protegida por `verificarTareaProgramada` (`CRON_SECRET`, comparado en tiempo constante; sin secreto configurado no pasa nadie). La tarea de Vercel la llama a las 12:00 UTC (6:00 en Honduras).
+- `avisos-cai.servicio.js`: cuenta los días en la hora de Honduras, busca los CAI de proveedores activos que vencen exactamente en 15 o en 7 días y manda un correo a cada usuaria activa de la empresa (decisión de la autora): ninguna ve el correo de las demás, y si una dirección falla, las otras igual reciben su aviso. Si un correo falla, igual manda los demás y responde 500 con cuántos fallaron.
+- `correo.js`: el envío por la API de Resend, con `fetch` (sin librerías nuevas). Variables: `RESEND_API_KEY` y `CORREO_REMITENTE`.
+
 ### 10.4 Recargos e intereses
 
 - Tabla `recargos` (`factura_id`, `fecha`, `tipo` `INTERES` / `RECARGO`, `concepto`, `monto`, `created_by`, anulación).
@@ -295,7 +300,7 @@ Para que ningún módulo prometido en el README se pierda:
 - Decisiones de la autora (13/12/2026): un recargo no se anula si el saldo quedaría negativo (`DEJA_SALDO_NEGATIVO`: primero se anula el pago); una nota anulada libera su número (índice único parcial `uq_notas_credito_numero_activa`); en una factura anulada no se registran notas ni recargos.
 - API anidada en Facturas (la sesión se revisa una vez): `GET /api/facturas/:id/movimientos`, `POST /api/facturas/:id/recargos`, `POST /api/facturas/:id/notas-credito` y `POST /api/facturas/:id/(recargos|notas-credito)/:movimiento/anular`.
 - Pantalla: botón "Detalle" en cada factura, con el desglose del saldo, la lista de recargos y notas, y sus formularios. El diálogo de anular es uno solo (`js/anular.js`) para facturas, recargos y notas.
-- Anular pagos (16/12/2026): migración `09_anular_pago.sql` con `anular_pago` (todo o nada, bloquea las facturas del pago, deja la fila en `auditoria`; códigos `OK`, `SIN_MOTIVO`, `NO_EXISTE`, `YA_ANULADO`), ruta `POST /api/pagos/:id/anular` y botón en `/pagos`. Las cuatro rutas de anular (factura, pago, recargo y nota) comparten `rutas/anulacion.js`, y el diálogo lo crea `js/anular.js`.
+- Anular pagos (15/12/2026): migración `09_anular_pago.sql` con `anular_pago` (todo o nada, bloquea las facturas del pago, deja la fila en `auditoria`; códigos `OK`, `SIN_MOTIVO`, `NO_EXISTE`, `YA_ANULADO`), ruta `POST /api/pagos/:id/anular` y botón en `/pagos`. Las cuatro rutas de anular (factura, pago, recargo y nota) comparten `rutas/anulacion.js`, y el diálogo lo crea `js/anular.js`.
 
 ### 10.6 Saldo y anulaciones
 

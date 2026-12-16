@@ -5,4 +5,10 @@ function nombreDeUsuario(usuario) {
   return usuario ? (usuario.nombre || usuario.email) : null;
 }
 
-module.exports = { nombreDeUsuario };
+// 2026-12-15 → 15/12/2026, como se escriben las fechas en Honduras.
+function fechaCorta(fechaISO) {
+  const [anio, mes, dia] = fechaISO.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
+
+module.exports = { nombreDeUsuario, fechaCorta };

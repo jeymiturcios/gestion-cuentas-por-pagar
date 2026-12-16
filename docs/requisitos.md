@@ -131,3 +131,8 @@ decisiones 10 y 11):
 - Una nota de crédito anulada libera su número: se puede registrar otra con el
   mismo número para el mismo proveedor (igual que un cheque anulado).
 - No se registran notas de crédito ni recargos en una factura anulada.
+
+Avisos de CAI por correo (decisión de la autora, 15/12/2026, sobre la
+decisión 7):
+
+- El correo les llega a las usuarias activas de la empresa del proveedor.
