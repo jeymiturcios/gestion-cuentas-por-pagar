@@ -140,10 +140,7 @@
     }));
 
     if (f.estado === 'ANULADA') {
-      const motivo = document.createElement('span');
-      motivo.className = 'celda-motivo';
-      motivo.textContent = 'Motivo: ' + f.motivo_anulacion;
-      td.appendChild(motivo);
+      td.appendChild(window.Portal.motivoDeAnulacion(f.motivo_anulacion));
     } else {
       td.appendChild(window.Portal.botonChico('Anular', 'Anular la factura ' + f.numero_factura, function () {
         abrirAnulacion(f);

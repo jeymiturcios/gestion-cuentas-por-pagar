@@ -1,7 +1,8 @@
 const express = require('express');
-const { validarPago, registrarPago, listarPagos } = require('../servicios/pagos.servicio');
+const { validarPago, registrarPago, anularPago, listarPagos } = require('../servicios/pagos.servicio');
 const capturarErrores = require('../middlewares/capturarErrores');
 const { sinAccesoAEmpresa } = require('./acceso');
+const { rutaDeAnular } = require('./anulacion');
 
 const router = express.Router();
 
@@ -55,6 +56,17 @@ router.post('/', capturarErrores(async (req, res) => {
   }
 
   res.status(201).json(data);
+}));
+
+// La Gerente y la Analista pueden anular (decisión de la autora, 10/12/2026).
+router.post('/:id/anular', rutaDeAnular({
+  anular: (parametros, datos) => anularPago({ pagoId: parametros.id, ...datos }),
+  respuestas: {
+    OK: { estado: 200, cuerpo: { mensaje: 'Pago anulado' } },
+    NO_EXISTE: { estado: 404, cuerpo: { error: 'El pago no existe en esta empresa' } },
+    YA_ANULADO: { estado: 409, cuerpo: { error: 'Este pago ya está anulado' } }
+  },
+  falloAlAnular: 'No se pudo anular el pago'
 }));
 
 module.exports = router;
