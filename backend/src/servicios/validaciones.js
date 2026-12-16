@@ -46,7 +46,16 @@ function validarAnulacion({ empresa_id, motivo }) {
   return null;
 }
 
+// Activar o desactivar algo (proveedor, CAI): nada se borra.
+// queCosa completa el mensaje: "el proveedor", "el CAI".
+function validarCambioDeEstado({ empresa_id, activo }, queCosa) {
+  if (!empresa_id) return 'La empresa es obligatoria';
+  if (typeof activo !== 'boolean') return `Indique si ${queCosa} queda activo o no`;
+  return null;
+}
+
 module.exports = {
+  validarCambioDeEstado,
   MONEDAS,
   esNumero,
   esFechaISO,

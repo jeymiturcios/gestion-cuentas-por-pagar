@@ -274,6 +274,12 @@ Para que ningún módulo prometido en el README se pierda:
 - El `plazo_credito_dias` del proveedor llena solo los días de crédito al registrar la factura (se pueden cambiar).
 - Pantalla de Proveedores con crear y editar (antes 9.1), con pestaña o sección para su tabla de CAI.
 
+**Cómo quedó, parte A: base y API (15/12/2026).** Las reglas que decidió la autora están en `docs/requisitos.md`.
+- Migración `10_proveedor_completo.sql`: columnas de la ficha (código obligatorio y único por empresa, `tipo_proveedor`, `codigo_pais`, límite con su moneda, plazo, descuento, PBX, categoría, centro de costo y contacto), con sus `check`. Tabla `proveedor_cai` con el rango en formato SAR (`000-001-01-00000001`); el desde y el hasta comparten el punto de emisión. Funciones `registrar_cai` (bloquea el proveedor y rechaza rangos que se cruzan) y `cambiar_estado_cai` (`OK`, `NO_EXISTE`, `SE_CRUZA`). Los CAI que estaban en `proveedores` se copian y las columnas viejas se quitan.
+- API: `GET /api/proveedores` trae `cais` y `cai_actual` (el activo que vence más tarde); `incluir_inactivos=true` para la pantalla de Proveedores. `PATCH /api/proveedores/:id/estado`, `POST /api/proveedores/:id/cai` y `PATCH /api/proveedores/:id/cai/:caiId/estado`. 409 si se repite el código o el RTN.
+- La factura copia el CAI activo cuyo rango contiene su número (`cai.servicio.js`); si ninguno lo cubre se guarda sin CAI. A un proveedor desactivado no se le registran facturas. El formulario de la factura avisa con el mismo criterio y toma los días de crédito del plazo del proveedor.
+- Parte B pendiente: pantallas para crear y editar proveedores, su tabla de CAI y desactivar.
+
 ### 10.3 Alertas de CAI a 15 y 7 días
 
 - En el sistema: estados "Vence en ≤ 15 días" (naranja) y "Vence en ≤ 7 días" (rojo), con constantes `DIAS_AVISO_CAI = [15, 7]` en un solo lugar.

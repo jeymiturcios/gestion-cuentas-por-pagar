@@ -5,6 +5,7 @@
   const $ = function (id) { return document.getElementById(id); };
   const ISV_PREDETERMINADO = 15;
   const DIAS_CREDITO_PREDETERMINADOS = 30;
+  const FORMATO_SAR = /^\d{3}-\d{3}-\d{2}-\d{8}$/; // 000-001-01-00000001
 
   let empresa = null;
   let proveedores = [];
@@ -13,6 +14,7 @@
   function preparar(opciones) {
     alGuardar = opciones.alGuardar;
     $('formulario-factura').addEventListener('input', actualizarVistaPrevia);
+    $('campo-proveedor').addEventListener('change', usarPlazoDelProveedor);
     $('formulario-factura').addEventListener('submit', guardar);
     $('boton-cancelar-factura').addEventListener('click', cerrar);
   }
@@ -24,11 +26,10 @@
     $('formulario-factura').reset();
     llenarProveedores();
     $('campo-fecha').value = window.Portal.hoyISO();
-    $('campo-dias').value = DIAS_CREDITO_PREDETERMINADOS;
     $('campo-isv').value = ISV_PREDETERMINADO;
     $('campo-exento').value = 0;
     mostrarError('');
-    actualizarVistaPrevia();
+    usarPlazoDelProveedor();
 
     $('dialogo-factura').showModal();
   }
@@ -96,16 +97,37 @@
     return window.Portal.formatoFecha(vence.toISOString().slice(0, 10));
   }
 
-  // Solo avisa, no bloquea: falta confirmar con la cliente si una factura
-  // con el CAI vencido se debe rechazar.
+  function proveedorElegido() {
+    return proveedores.find(function (p) { return p.id === $('campo-proveedor').value; });
+  }
+
+  // El plazo de crédito del proveedor llena los días de crédito; se pueden cambiar.
+  function usarPlazoDelProveedor() {
+    const proveedor = proveedorElegido();
+    const plazo = proveedor && proveedor.plazo_credito_dias;
+    $('campo-dias').value = Number.isInteger(plazo) ? plazo : DIAS_CREDITO_PREDETERMINADOS;
+    actualizarVistaPrevia();
+  }
+
+  // El mismo criterio que el servidor (cai.servicio.js): el CAI activo cuyo
+  // rango, con el formato del SAR, contiene el número de la factura.
+  function caiQueCubre(numero, cais) {
+    return (cais || []).find(function (c) {
+      return c.activo && FORMATO_SAR.test(numero) && c.rango_desde <= numero && numero <= c.rango_hasta;
+    });
+  }
+
+  // Solo avisa, no bloquea (decisión de la autora, 15/12/2026): la factura se
+  // guarda sin CAI si ninguno la cubre.
   function avisarCai(datos) {
-    const proveedor = proveedores.find(function (p) { return p.id === datos.proveedor_id; });
+    const proveedor = proveedorElegido();
+    const cai = proveedor && datos.numero_factura ? caiQueCubre(datos.numero_factura, proveedor.cais) : null;
     let aviso = '';
 
-    if (proveedor && !proveedor.cai) {
-      aviso = 'Este proveedor no tiene CAI registrado.';
-    } else if (proveedor && datos.fecha_factura > proveedor.cai_fecha_limite) {
-      aviso = 'El CAI de este proveedor venció el ' + window.Portal.formatoFecha(proveedor.cai_fecha_limite) +
+    if (proveedor && datos.numero_factura && !cai) {
+      aviso = 'Ningún CAI activo de este proveedor cubre ese número de factura. Se guardará sin CAI.';
+    } else if (cai && datos.fecha_factura > cai.fecha_limite) {
+      aviso = 'El CAI que cubre esta factura venció el ' + window.Portal.formatoFecha(cai.fecha_limite) +
         '. Revise la factura antes de guardarla.';
     }
 

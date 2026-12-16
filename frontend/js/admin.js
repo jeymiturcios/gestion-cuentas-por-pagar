@@ -32,6 +32,11 @@
     }
   }
 
+  // El CAI que se muestra es el activo que vence más tarde (lo calcula la API).
+  function fechaLimiteDelCai(p) {
+    return p.cai_actual ? p.cai_actual.fecha_limite : null;
+  }
+
   function estadoCai(fechaLimite) {
     if (!fechaLimite) return { texto: 'Sin CAI', clase: 'pill-gris', grupo: 'vencido' };
 
@@ -60,7 +65,7 @@
     });
 
     const conteo = { vigente: 0, 'por-vencer': 0, vencido: 0 };
-    proveedores.forEach(function (p) { conteo[estadoCai(p.cai_fecha_limite).grupo] += 1; });
+    proveedores.forEach(function (p) { conteo[estadoCai(fechaLimiteDelCai(p)).grupo] += 1; });
     $('kpi-total').textContent = proveedores.length;
     $('kpi-vigente').textContent = conteo.vigente;
     $('kpi-por-vencer').textContent = conteo['por-vencer'];
@@ -68,13 +73,13 @@
     $('contador').textContent = proveedores.length;
 
     const filas = visibles.map(function (p) {
-      const estado = estadoCai(p.cai_fecha_limite);
+      const estado = estadoCai(fechaLimiteDelCai(p));
       const tr = document.createElement('tr');
 
       tr.appendChild(celda('Proveedor', p.nombre_comercial, p.razon_social));
       tr.appendChild(celda('RTN', p.rtn));
       tr.appendChild(celda('Contacto', p.telefono, p.email));
-      tr.appendChild(celda('CAI vence', window.Portal.formatoFecha(p.cai_fecha_limite)));
+      tr.appendChild(celda('CAI vence', window.Portal.formatoFecha(fechaLimiteDelCai(p))));
 
       const tdEstado = document.createElement('td');
       tdEstado.dataset.etiqueta = 'Estado del CAI';

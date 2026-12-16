@@ -52,11 +52,23 @@ function membresias() {
   };
 }
 
-const PROVEEDOR = {
+// Tabla de CAI del proveedor (decisiones 3 y 8): la factura copia el CAI
+// cuyo rango contiene su número.
+const CAI_DEL_RANGO = {
   cai: 'A1B2C3-D4E5F6-0A1B2C-3D4E5F-6A7B8C-9D',
-  cai_rango_desde: '000-001-01-00000001',
-  cai_rango_hasta: '000-001-01-00005000'
+  rango_desde: '000-001-01-00000001',
+  rango_hasta: '000-001-01-00005000',
+  fecha_limite: '2027-01-15',
+  activo: true
 };
+const CAI_DE_OTRO_PUNTO = {
+  cai: 'OTRO-PUNTO-DE-EMISION',
+  rango_desde: '000-002-01-00000001',
+  rango_hasta: '000-002-01-00005000',
+  fecha_limite: '2027-01-15',
+  activo: true
+};
+const PROVEEDOR = { activo: true, proveedor_cai: [CAI_DE_OTRO_PUNTO, CAI_DEL_RANGO] };
 
 const facturaValida = {
   empresa_id: 'empresa-1',
@@ -264,7 +276,7 @@ describe('POST /api/facturas', () => {
       isv: 1500,
       total: 13500,
       tipo_cambio: 1,
-      cai: PROVEEDOR.cai,
+      cai: CAI_DEL_RANGO.cai,
       rango_cai: '000-001-01-00000001 al 000-001-01-00005000'
     });
     expect(filtros).toContainEqual(['proveedores', 'empresa_id', 'empresa-1']);
@@ -298,11 +310,59 @@ describe('POST /api/facturas', () => {
   });
 
   it('un proveedor sin CAI deja el CAI vacio', async () => {
-    respuestas.proveedores = { data: { cai: null, cai_rango_desde: null, cai_rango_hasta: null }, error: null };
+    respuestas.proveedores = { data: { activo: true, proveedor_cai: [] }, error: null };
 
     await request(app).post('/api/facturas').set(SESION).send(facturaValida);
 
     expect(filaInsertada).toMatchObject({ cai: null, rango_cai: null });
+  });
+
+  // Decisión de la autora (15/12/2026): sin CAI que la cubra, se avisa en
+  // pantalla pero se deja guardar.
+  it.each([
+    ['su número está fuera de todo rango', '000-001-01-00009999'],
+    ['su número no tiene el formato del SAR', 'FAC-200'],
+    // Como texto quedaría entre el "desde" y el "hasta": solo el formato lo deja fuera.
+    ['su correlativo tiene un dígito de menos', '000-001-01-0000020'],
+    ['su número es de un punto de emisión sin CAI', '000-003-01-00000200']
+  ])('se guarda sin CAI si %s', async (_caso, numero) => {
+    const respuesta = await request(app).post('/api/facturas').set(SESION).send({ ...facturaValida, numero_factura: numero });
+
+    expect(respuesta.statusCode).toBe(201);
+    expect(filaInsertada).toMatchObject({ cai: null, rango_cai: null });
+  });
+
+  it('los extremos del rango cuentan como dentro', async () => {
+    await request(app).post('/api/facturas').set(SESION).send({ ...facturaValida, numero_factura: '000-001-01-00005000' });
+
+    expect(filaInsertada.cai).toBe(CAI_DEL_RANGO.cai);
+  });
+
+  it('no usa un CAI desactivado aunque su rango contenga el número', async () => {
+    respuestas.proveedores = { data: { activo: true, proveedor_cai: [{ ...CAI_DEL_RANGO, activo: false }] }, error: null };
+
+    await request(app).post('/api/facturas').set(SESION).send(facturaValida);
+
+    expect(filaInsertada).toMatchObject({ cai: null, rango_cai: null });
+  });
+
+  it('copia el CAI del rango aunque ya estuviera vencido en la fecha de la factura (solo se avisa)', async () => {
+    respuestas.proveedores = { data: { activo: true, proveedor_cai: [{ ...CAI_DEL_RANGO, fecha_limite: '2026-11-30' }] }, error: null };
+
+    const respuesta = await request(app).post('/api/facturas').set(SESION).send(facturaValida);
+
+    expect(respuesta.statusCode).toBe(201);
+    expect(filaInsertada.cai).toBe(CAI_DEL_RANGO.cai);
+  });
+
+  it('responde 400 si el proveedor está desactivado, sin guardar la factura', async () => {
+    respuestas.proveedores = { data: { ...PROVEEDOR, activo: false }, error: null };
+
+    const respuesta = await request(app).post('/api/facturas').set(SESION).send(facturaValida);
+
+    expect(respuesta.statusCode).toBe(400);
+    expect(respuesta.body.error).toBe('El proveedor está desactivado: actívelo para registrarle facturas');
+    expect(filaInsertada).toBeNull();
   });
 
   it.each([

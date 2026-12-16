@@ -44,8 +44,8 @@ begin
     (empresa, 'Empresa Prueba Notas S. de R.L.', 'Prueba Notas', '09999999999991'),
     (otra,    'Otra Empresa Prueba S.A.',        'Otra Prueba',  '09999999999993');
 
-  insert into proveedores (id, empresa_id, razon_social, nombre_comercial, rtn) values
-    (proveedor, empresa, 'Proveedor Prueba S.A.', 'Proveedor Prueba', '09999999999992');
+  insert into proveedores (id, empresa_id, codigo, razon_social, nombre_comercial, rtn) values
+    (proveedor, empresa, 'PRB-1', 'Proveedor Prueba S.A.', 'Proveedor Prueba', '09999999999992');
 
   insert into facturas (
     id, empresa_id, proveedor_id, numero_factura, fecha_factura, dias_credito, fecha_vencimiento,

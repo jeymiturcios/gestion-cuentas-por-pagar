@@ -131,3 +131,22 @@ decisiones 10 y 11):
 - Una nota de crédito anulada libera su número: se puede registrar otra con el
   mismo número para el mismo proveedor (igual que un cheque anulado).
 - No se registran notas de crédito ni recargos en una factura anulada.
+
+Ficha del proveedor y tabla de CAI (decisión de la autora, 15/12/2026, sobre
+las decisiones 3 y 8):
+
+- Obligatorios: código, razón social, nombre comercial, RTN/NIT, tipo (local o
+  extranjero) y teléfono. Lo demás es opcional.
+- El código lo escribe la usuaria (para usar los códigos que ya tiene) y no se
+  repite dentro de la empresa.
+- Código de país = el país del proveedor (HN, US, GT…). El límite de crédito
+  se guarda con su moneda (lempiras o dólares); por ahora no bloquea facturas.
+- Cualquier proveedor, local o extranjero, puede tener CAI.
+- Dentro de un mismo proveedor, los rangos de sus CAI activos no se pueden
+  cruzar: cada número de factura cae en un solo CAI.
+- Al registrar una factura se copia el CAI cuyo rango contiene su número. Si
+  ninguno lo contiene, o el CAI ya estaba vencido en la fecha de la factura, se
+  avisa pero se deja guardar.
+- Un proveedor o un CAI no se borra: se desactiva (deja de usarse en facturas
+  nuevas y alertas, su historial sigue visible) y se puede volver a activar.
+  Lo pueden hacer la Gerente y la Analista.

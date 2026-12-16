@@ -1,6 +1,7 @@
 const supabase = require('../supabase');
 const { MONEDAS, esNumero, esFechaISO, faltaTipoCambio } = require('./validaciones');
 const { resultadoDeAnulacion } = require('./anulaciones');
+const { caiQueCubre } = require('./cai.servicio');
 
 const ISV_PREDETERMINADO = 15; // confirmado por la cliente (07/11/2026)
 
@@ -82,14 +83,25 @@ function validarMontos({ subtotal_gravado, subtotal_exento, isv_porcentaje }) {
   return null;
 }
 
-// El proveedor tiene que ser de la misma empresa; de él se copia el CAI (ADR-003).
+// El proveedor tiene que ser de la misma empresa; de su tabla de CAI se copia
+// el que cubre el número de la factura (ADR-003).
 function buscarProveedorDeEmpresa(proveedorId, empresaId) {
   return supabase
     .from('proveedores')
-    .select('cai, cai_rango_desde, cai_rango_hasta')
+    .select('activo, proveedor_cai(cai, rango_desde, rango_hasta, fecha_limite, activo)')
     .eq('id', proveedorId)
     .eq('empresa_id', empresaId)
     .maybeSingle();
+}
+
+// Sin un CAI que cubra el número se guarda sin CAI: la pantalla ya lo avisó
+// (decisión de la autora, 15/12/2026).
+function copiaDelCai(numeroFactura, proveedor) {
+  const cai = caiQueCubre(numeroFactura, proveedor.proveedor_cai);
+  return {
+    cai: cai ? cai.cai : null,
+    rango_cai: cai ? cai.rango_desde + ' al ' + cai.rango_hasta : null
+  };
 }
 
 // Arma la fila a guardar solo con lo que el servidor acepta o calcula:
@@ -104,12 +116,13 @@ function armarFilaDeFactura(datos, proveedor) {
     isv_porcentaje: isvPorcentaje
   });
 
+  const numeroFactura = String(datos.numero_factura).trim();
+
   return {
     empresa_id: datos.empresa_id,
     proveedor_id: datos.proveedor_id,
-    numero_factura: String(datos.numero_factura).trim(),
-    cai: proveedor.cai,
-    rango_cai: proveedor.cai ? proveedor.cai_rango_desde + ' al ' + proveedor.cai_rango_hasta : null,
+    numero_factura: numeroFactura,
+    ...copiaDelCai(numeroFactura, proveedor),
     fecha_factura: datos.fecha_factura,
     dias_credito: datos.dias_credito,
     moneda: datos.moneda,
@@ -125,6 +138,7 @@ async function crearFactura(datos) {
 
   if (error) return { data: null, error };
   if (!proveedor) return { data: null, error: { code: 'PROVEEDOR' } };
+  if (!proveedor.activo) return { data: null, error: { code: 'PROVEEDOR_INACTIVO' } };
 
   return supabase
     .from('facturas')
