@@ -59,10 +59,6 @@
   }
 
   // El CAI que se muestra es el activo que vence más tarde (lo calcula la API).
-  function fechaLimiteDelCai(p) {
-    return p.cai_actual ? p.cai_actual.fecha_limite : null;
-  }
-
   // ---------- Resumen y tabla ----------
 
   function pintar() {
@@ -87,8 +83,7 @@
 
   // El resumen cuenta solo los activos: con los desactivados ya no se trabaja.
   function pintarResumen(activos) {
-    const conteo = { vigente: 0, 'por-vencer': 0, vencido: 0 };
-    activos.forEach(function (p) { conteo[Cai.estado(fechaLimiteDelCai(p)).grupo] += 1; });
+    const conteo = Cai.contarPorEstado(activos);
     $('kpi-total').textContent = activos.length;
     $('kpi-vigente').textContent = conteo.vigente;
     $('kpi-por-vencer').textContent = conteo['por-vencer'];
@@ -103,7 +98,7 @@
     tr.appendChild(P.celda('Proveedor', p.nombre_comercial, p.codigo + ' · ' + p.razon_social));
     tr.appendChild(P.celda('RTN / NIT', p.rtn, p.tipo === 'EXTRANJERO' ? 'Extranjero · ' + p.codigo_pais : ''));
     tr.appendChild(P.celda('Contacto', p.telefono, p.contacto_nombre || p.email));
-    tr.appendChild(P.celda('CAI vence', P.formatoFecha(fechaLimiteDelCai(p))));
+    tr.appendChild(P.celda('CAI vence', P.formatoFecha(Cai.fechaLimite(p))));
     tr.appendChild(celdaDeEstado(p));
     tr.appendChild(celdaDeAcciones(p));
     return tr;
@@ -112,7 +107,7 @@
   function celdaDeEstado(p) {
     const td = document.createElement('td');
     td.dataset.etiqueta = 'Estado del CAI';
-    const situacion = p.activo ? Cai.estado(fechaLimiteDelCai(p)) : { texto: 'Proveedor desactivado', clase: 'pill-gris' };
+    const situacion = p.activo ? Cai.estado(Cai.fechaLimite(p)) : { texto: 'Proveedor desactivado', clase: 'pill-gris' };
     td.appendChild(Cai.pill(situacion.texto, situacion.clase));
     return td;
   }

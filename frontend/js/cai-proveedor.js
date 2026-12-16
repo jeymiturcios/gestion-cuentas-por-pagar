@@ -39,6 +39,19 @@
     return { texto: 'Vigente', clase: 'pill-verde', grupo: 'vigente' };
   }
 
+  // Fecha límite del CAI que se muestra de un proveedor (el activo que vence
+  // más tarde, lo elige el servidor), o null si no tiene.
+  function fechaLimite(proveedor) {
+    return proveedor.cai_actual ? proveedor.cai_actual.fecha_limite : null;
+  }
+
+  // Cuántos proveedores tienen el CAI vigente, por vencer y vencido (o sin CAI).
+  function contarPorEstado(proveedores) {
+    const conteo = { vigente: 0, 'por-vencer': 0, vencido: 0 };
+    proveedores.forEach(function (p) { conteo[estado(fechaLimite(p)).grupo] += 1; });
+    return conteo;
+  }
+
   function pill(texto, clase) {
     const span = document.createElement('span');
     span.className = 'pill ' + clase;
@@ -162,5 +175,5 @@
   }
 
 
-  window.CaiProveedor = { preparar, abrir, estado, pill };
+  window.CaiProveedor = { preparar, abrir, estado, fechaLimite, contarPorEstado, pill };
 })();

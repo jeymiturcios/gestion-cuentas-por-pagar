@@ -190,8 +190,9 @@ Tres reportes, cada uno con su botón **Exportar a Excel**:
 
 ### 9.5 Inicio (`/inicio`)
 
-- `GET /api/resumen?empresa_id` reutiliza el servicio de facturas y devuelve: saldo total por moneda, monto vencido, lo que vence en los próximos 7 días, los últimos 5 pagos y la cantidad de proveedores con el CAI por vencer.
-- Es la pantalla de llegada después del login. Proveedores sigue en `/admin`, o pasa a `/proveedores` dejando `/admin` como redirección (decisión mía, para no romper el recorrido de la sección 15).
+- `GET /api/resumen?empresa_id` reutiliza el servicio de facturas, la clasificación de Vencimientos (9.2) y la lista de pagos, y devuelve: saldo total por moneda, monto vencido, lo que vence en los próximos 7 días y los últimos 5 pagos sin anular.
+- La cantidad de proveedores con el CAI por vencer la cuenta la pantalla con `cai-proveedor.js`, el mismo que usa la lista de proveedores, para que los avisos de 15 y 7 días sigan en un solo lugar (16/12/2026).
+- Es la pantalla de llegada después del login. Proveedores sigue en `/admin`, para no romper el recorrido de la sección 15.
 
 ### 9.6 Anular pagos y facturas
 
