@@ -1,5 +1,7 @@
 // Pantalla de Facturas: lista con saldo y estado, indicadores y filtros.
-// El registro de una factura nueva vive en formulario-factura.js.
+// El registro de una factura nueva vive en formulario-factura.js, su detalle
+// (recargos y notas de crédito) en detalle-factura.js y el diálogo de
+// anular en anular.js.
 (async function () {
   const $ = function (id) { return document.getElementById(id); };
 
@@ -21,7 +23,10 @@
     window.FormularioFactura.abrir(window.Portal.empresaActual(), proveedores);
   });
   window.FormularioFactura.preparar({ alGuardar: recargar });
-  window.AnularFactura.preparar({ alAnular: recargar });
+  window.DetalleFactura.preparar({
+    alCambiar: recargar,
+    buscarFactura: function (id) { return facturas.find(function (f) { return f.id === id; }); }
+  });
 
   await window.Portal.iniciar({ alCambiarEmpresa: cargar });
 
@@ -123,22 +128,41 @@
     return tr;
   }
 
-  // Una anulada ya no se puede anular; muestra el motivo en su lugar.
+  // Toda factura tiene su detalle. Una anulada ya no se puede anular:
+  // muestra el motivo en lugar del botón.
   function celdaDeAcciones(f) {
-    if (f.estado === 'ANULADA') return window.Portal.celda('Motivo', f.motivo_anulacion);
-
     const td = document.createElement('td');
     td.dataset.etiqueta = 'Acciones';
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'boton boton-borde boton-chico';
-    boton.textContent = 'Anular';
-    boton.setAttribute('aria-label', 'Anular la factura ' + f.numero_factura);
-    boton.addEventListener('click', function () {
-      window.AnularFactura.abrir(window.Portal.empresaActual(), f);
-    });
-    td.appendChild(boton);
+    td.className = 'celda-acciones';
+
+    td.appendChild(window.Portal.botonChico('Detalle', 'Ver el detalle de la factura ' + f.numero_factura, function () {
+      void window.DetalleFactura.abrir(window.Portal.empresaActual(), f);
+    }));
+
+    if (f.estado === 'ANULADA') {
+      const motivo = document.createElement('span');
+      motivo.className = 'celda-motivo';
+      motivo.textContent = 'Motivo: ' + f.motivo_anulacion;
+      td.appendChild(motivo);
+    } else {
+      td.appendChild(window.Portal.botonChico('Anular', 'Anular la factura ' + f.numero_factura, function () {
+        abrirAnulacion(f);
+      }));
+    }
     return td;
+  }
+
+  function abrirAnulacion(f) {
+    window.Anular.abrir({
+      titulo: 'Anular factura',
+      detalle: 'Factura ' + f.numero_factura + ' de ' + (f.proveedor || 'proveedor') +
+        ' por ' + window.Portal.formatoMonto(f.total, f.moneda) + '.',
+      aviso: 'La factura no se borra: queda en la lista como "Anulada", con el motivo y quién la anuló.',
+      textoBoton: 'Anular factura',
+      url: '/api/facturas/' + encodeURIComponent(f.id) + '/anular',
+      empresaId: window.Portal.empresaActual().id,
+      alAnular: recargar
+    });
   }
 
   function celdaDeEstado(estado) {

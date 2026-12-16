@@ -122,3 +122,12 @@ Cómo se anula (decisión de la autora, 10/12/2026, sobre la decisión 6):
   primero se anulan esos movimientos.
 - Una factura anulada sigue visible en la lista, en gris y con estado
   "Anulada"; su saldo es 0 y no suma en los totales.
+
+Notas de crédito y recargos (decisión de la autora, 13/12/2026, sobre las
+decisiones 10 y 11):
+
+- Un recargo no se puede anular si el saldo de la factura quedaría negativo:
+  primero se anula el pago que lo cubrió y después el recargo.
+- Una nota de crédito anulada libera su número: se puede registrar otra con el
+  mismo número para el mismo proveedor (igual que un cheque anulado).
+- No se registran notas de crédito ni recargos en una factura anulada.

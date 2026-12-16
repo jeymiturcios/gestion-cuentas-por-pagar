@@ -104,6 +104,18 @@
     return td;
   }
 
+  // Botón chico de una fila (Detalle, Anular…). La etiqueta dice sobre qué
+  // actúa, para quien usa lector de pantalla.
+  function botonChico(texto, etiqueta, alHacerClic) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton boton-borde boton-chico';
+    boton.textContent = texto;
+    boton.setAttribute('aria-label', etiqueta);
+    boton.addEventListener('click', alHacerClic);
+    return boton;
+  }
+
   function mostrarEstado(idElemento, texto) {
     $(idElemento).textContent = texto;
     $(idElemento).hidden = texto === '';
@@ -225,7 +237,7 @@
   }
 
   window.Portal = {
-    iniciar, api, empresaActual, celda, mostrarEstado,
+    iniciar, api, empresaActual, celda, botonChico, mostrarEstado,
     formatoFecha, formatoMonto, sumarPorMoneda, hoyISO, mostrarFalloInesperado
   };
 })();

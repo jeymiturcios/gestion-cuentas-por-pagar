@@ -1,28 +1,28 @@
 {
   "total": {
     "lines": {
-      "total": 317,
-      "covered": 313,
+      "total": 404,
+      "covered": 400,
       "skipped": 0,
-      "pct": 98.73
+      "pct": 99
     },
     "statements": {
-      "total": 357,
-      "covered": 353,
+      "total": 457,
+      "covered": 453,
       "skipped": 0,
-      "pct": 98.87
+      "pct": 99.12
     },
     "functions": {
-      "total": 67,
-      "covered": 67,
+      "total": 86,
+      "covered": 86,
       "skipped": 0,
       "pct": 100
     },
     "branches": {
-      "total": 253,
-      "covered": 240,
+      "total": 304,
+      "covered": 291,
       "skipped": 0,
-      "pct": 94.86
+      "pct": 95.72
     },
     "branchesTrue": {
       "total": 0,
@@ -215,8 +215,8 @@
   },
   "backend/src/rutas/facturas.rutas.js": {
     "lines": {
-      "total": 41,
-      "covered": 41,
+      "total": 44,
+      "covered": 44,
       "skipped": 0,
       "pct": 100
     },
@@ -227,8 +227,34 @@
       "pct": 100
     },
     "statements": {
-      "total": 41,
-      "covered": 41,
+      "total": 44,
+      "covered": 44,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 27,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "backend/src/rutas/movimientos.rutas.js": {
+    "lines": {
+      "total": 48,
+      "covered": 48,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 51,
+      "covered": 51,
       "skipped": 0,
       "pct": 100
     },
@@ -291,6 +317,32 @@
       "pct": 90
     }
   },
+  "backend/src/servicios/anulaciones.js": {
+    "lines": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
   "backend/src/servicios/empresas.servicio.js": {
     "lines": {
       "total": 3,
@@ -319,54 +371,106 @@
   },
   "backend/src/servicios/facturas.servicio.js": {
     "lines": {
-      "total": 64,
-      "covered": 64,
+      "total": 59,
+      "covered": 59,
       "skipped": 0,
       "pct": 100
     },
     "functions": {
-      "total": 21,
-      "covered": 21,
+      "total": 20,
+      "covered": 20,
       "skipped": 0,
       "pct": 100
     },
     "statements": {
-      "total": 82,
-      "covered": 82,
+      "total": 73,
+      "covered": 73,
       "skipped": 0,
       "pct": 100
     },
     "branches": {
-      "total": 74,
-      "covered": 73,
+      "total": 62,
+      "covered": 61,
       "skipped": 0,
-      "pct": 98.64
+      "pct": 98.38
+    }
+  },
+  "backend/src/servicios/formato.js": {
+    "lines": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    }
+  },
+  "backend/src/servicios/movimientos.servicio.js": {
+    "lines": {
+      "total": 27,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 35,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 22,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 100
     }
   },
   "backend/src/servicios/pagos.servicio.js": {
     "lines": {
-      "total": 39,
-      "covered": 39,
+      "total": 36,
+      "covered": 36,
       "skipped": 0,
       "pct": 100
     },
     "functions": {
-      "total": 14,
-      "covered": 14,
+      "total": 13,
+      "covered": 13,
       "skipped": 0,
       "pct": 100
     },
     "statements": {
-      "total": 58,
-      "covered": 58,
+      "total": 55,
+      "covered": 55,
       "skipped": 0,
       "pct": 100
     },
     "branches": {
-      "total": 52,
-      "covered": 49,
+      "total": 46,
+      "covered": 44,
       "skipped": 0,
-      "pct": 94.23
+      "pct": 95.65
     }
   },
   "backend/src/servicios/proveedores.servicio.js": {
@@ -397,28 +501,28 @@
   },
   "backend/src/servicios/validaciones.js": {
     "lines": {
-      "total": 6,
-      "covered": 6,
+      "total": 17,
+      "covered": 17,
       "skipped": 0,
       "pct": 100
     },
     "functions": {
-      "total": 4,
-      "covered": 4,
+      "total": 8,
+      "covered": 8,
       "skipped": 0,
       "pct": 100
     },
     "statements": {
-      "total": 6,
-      "covered": 6,
+      "total": 21,
+      "covered": 21,
       "skipped": 0,
       "pct": 100
     },
     "branches": {
-      "total": 10,
-      "covered": 9,
+      "total": 20,
+      "covered": 19,
       "skipped": 0,
-      "pct": 90
+      "pct": 95
     }
   }
 }
