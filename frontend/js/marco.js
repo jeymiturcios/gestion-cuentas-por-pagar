@@ -22,7 +22,7 @@
     { nombre: 'Facturas', icono: 'facturas', ruta: '/facturas' },
     { nombre: 'Pagos', icono: 'pagos', ruta: '/pagos' },
     { nombre: 'Vencimientos', icono: 'vencimientos', ruta: '/vencimientos' },
-    { nombre: 'Reportes', icono: 'reportes', ruta: null }
+    { nombre: 'Reportes', icono: 'reportes', ruta: '/reportes' }
   ];
 
   const PANTALLA_CARGA =

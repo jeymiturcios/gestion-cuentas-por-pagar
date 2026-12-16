@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes · Cuentas por Pagar</title>
+  <meta name="description" content="Portal privado de Cuentas por Pagar. Requiere iniciar sesión con una cuenta autorizada.">
+  <meta name="theme-color" content="#0f2240">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-admin">
+  <!-- Este HTML no trae ningún dato: todo llega de la API solo si hay sesión válida. -->
+  <!-- La pantalla de carga, la barra y el menú los pone js/marco.js (comunes a todas las páginas). -->
+  <div id="portal" class="portal" hidden>
+    <div class="portal-cuerpo">
+      <main class="portal-principal" id="contenido">
+        <p id="aviso-sin-conexion" class="alerta aviso-offline" role="status" hidden></p>
+
+        <div class="portal-encabezado">
+          <div>
+            <h1>Reportes</h1>
+            <p id="empresa-actual" class="portal-sub"></p>
+          </div>
+        </div>
+
+        <div class="filtros">
+          <label class="filtro">
+            <span class="visualmente-oculto">Reporte</span>
+            <select id="tipo-reporte">
+              <option value="estado-cuenta">Estado de cuenta por proveedor</option>
+              <option value="balances">Balance por proveedor</option>
+              <option value="pendientes">Facturas pendientes de pago</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="estado-tabla" class="estado-tabla" role="status"></p>
+
+        <section id="reporte-estado-cuenta" aria-label="Estado de cuenta por proveedor">
+          <form id="formulario-estado-cuenta" class="formulario-reporte">
+            <div class="campo">
+              <label for="campo-proveedor-reporte">Proveedor</label>
+              <select id="campo-proveedor-reporte" required></select>
+            </div>
+            <div class="campo">
+              <label for="campo-fecha-corte">Fecha de corte</label>
+              <input id="campo-fecha-corte" type="date" required>
+            </div>
+            <button id="boton-ver-estado" class="boton boton-primario" type="submit">Ver estado de cuenta</button>
+            <button id="boton-excel" class="boton boton-borde" type="button" disabled>Exportar a Excel</button>
+          </form>
+          <p id="error-estado-cuenta" class="alerta alerta-error" role="alert" hidden></p>
+          <div id="cuentas"></div>
+        </section>
+
+        <section id="reporte-balances" aria-label="Balance por proveedor" hidden>
+          <div id="contenido-balances"></div>
+        </section>
+
+        <section id="reporte-pendientes" aria-label="Facturas pendientes de pago" hidden>
+          <div id="contenido-pendientes"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
+  <script src="/js/marco.js"></script>
+  <script src="/vendor/supabase-2.119.2.js"></script>
+  <script src="/js/sesion.js"></script>
+  <script src="/js/portal.js"></script>
+  <script src="/js/piezas-reporte.js"></script>
+  <script src="/js/estado-cuenta.js"></script>
+  <script src="/js/reportes.js"></script>
+  <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
+</body>
+</html>

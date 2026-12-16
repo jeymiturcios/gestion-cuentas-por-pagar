@@ -166,7 +166,7 @@ Todo se apoya en lo de la Fase 1: `portal.js`, el servicio de facturas (saldo y 
 
 ### 9.3 Reportes (`/reportes`)
 
-Tres reportes, cada uno con su botón **Exportar a Excel**:
+Tres reportes. El estado de cuenta tiene botón **Exportar a Excel**, que es lo que pide requisitos.md; balance y pendientes se ven en pantalla (16/12/2026). Tramos y reglas definitivos en requisitos.md (16/12/2026).
 
 1. **Estado de cuenta por proveedor** (`GET /api/reportes/estado-cuenta?empresa_id&proveedor_id&fecha_corte`)
    - Movimientos en orden de fecha: las facturas como cargos y los pagos aplicados como abonos, con fecha, tipo, número, referencia, vencimiento, días vencidos, monto del documento, monto pendiente y saldo acumulado.
@@ -176,7 +176,7 @@ Tres reportes, cada uno con su botón **Exportar a Excel**:
 2. **Balance por proveedor** (`GET /api/reportes/balances?empresa_id`): total facturado, pagado y saldo de cada proveedor, por moneda.
 3. **Facturas pendientes** (`GET /api/reportes/pendientes?empresa_id`): todas las facturas con saldo, con su mora.
 
-**Excel:** cada ruta acepta `&formato=xlsx` y el backend arma el archivo con la librería `exceljs` (decisión mía). Se descartó armarlo en el navegador porque la CSP no permite scripts de terceros sin copiarlos a `vendor/`, y en el backend el cálculo queda probado con las mismas pruebas que el JSON. Los cálculos de mora van en un servicio aparte (`reportes.servicio.js`) con funciones puras, fáciles de probar.
+**Excel:** la ruta del estado de cuenta acepta `&formato=xlsx` y el backend arma el archivo con la librería `exceljs` (decisión mía). Se descartó armarlo en el navegador porque la CSP no permite scripts de terceros sin copiarlos a `vendor/`, y en el backend el cálculo queda probado con las mismas pruebas que el JSON. Los cálculos de mora van en un servicio aparte (`reportes.servicio.js`) con funciones puras, fáciles de probar.
 
 ### 9.4 Adjuntos
 

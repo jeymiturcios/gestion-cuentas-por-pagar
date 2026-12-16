@@ -856,13 +856,13 @@ body > .error:first-child {
 }
 
 /* =========================================================
-   Vencimientos: un bloque por grupo, con su total
+   Bloques con título y total (Vencimientos, Inicio, Reportes)
    ========================================================= */
-.grupo-vencimiento {
+.bloque-tabla {
   margin-bottom: 1.25rem;
 }
 
-.grupo-vencimiento-encabezado {
+.bloque-tabla-encabezado {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -872,11 +872,11 @@ body > .error:first-child {
   border-bottom: 1px solid var(--borde);
 }
 
-.grupo-vencimiento-encabezado h2 {
+.bloque-tabla-encabezado h2 {
   font-size: 1.05rem;
 }
 
-.grupo-vencimiento-total {
+.bloque-tabla-total {
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1220,6 +1220,35 @@ body > .error:first-child {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
+}
+
+/* =========================================================
+   Reportes: formulario del estado de cuenta y distribución de la mora
+   ========================================================= */
+.formulario-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+}
+
+.formulario-reporte .campo {
+  flex: 1 1 14rem;
+}
+
+.mora-moneda h3 {
+  margin: 1rem 1.1rem 0;
+  font-size: 0.9rem;
+}
+
+.calculo.mora {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  margin: 0.6rem 1.1rem 1rem;
 }
 
 @media (min-width: 640px) {
