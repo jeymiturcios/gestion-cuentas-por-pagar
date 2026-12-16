@@ -10,8 +10,8 @@
 
   let empresa = null;
   let factura = null;
-  let alCambiar = async function () {};
-  let buscarFactura = function () { return null; };
+  let alCambiar = null;     // los entrega facturas.js en preparar()
+  let buscarFactura = null;
   let consultaActual = 0; // descarta respuestas viejas si se abre otra factura
 
   // Los dos formularios se manejan igual; solo cambian sus campos.
@@ -48,7 +48,8 @@
     Object.keys(FORMULARIOS).forEach(function (nombre) {
       $('boton-agregar-' + nombre).addEventListener('click', function () { mostrarFormulario(nombre); });
       $('boton-cancelar-' + nombre).addEventListener('click', function () { ocultarFormulario(nombre); });
-      $('formulario-' + nombre).addEventListener('submit', function (evento) { guardar(evento, nombre); });
+      // guardar maneja y muestra sus propios errores.
+      $('formulario-' + nombre).addEventListener('submit', function (evento) { void guardar(evento, nombre); });
     });
   }
 
