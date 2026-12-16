@@ -19,7 +19,9 @@
     $('boton-cancelar-pago').addEventListener('click', cerrar);
   }
 
-  function abrir(empresaActual, proveedores) {
+  // preseleccion es opcional: { proveedorId, facturaId }, cuando se llega
+  // desde Vencimientos con una factura ya elegida.
+  function abrir(empresaActual, proveedores, preseleccion) {
     empresa = empresaActual;
     facturas = [];
 
@@ -33,6 +35,18 @@
     actualizarResumen();
 
     $('dialogo-pago').showModal();
+    if (preseleccion) void marcarFactura(preseleccion);
+  }
+
+  // Elige el proveedor, espera sus facturas y marca la pedida como si la
+  // usuaria hubiera hecho clic (así se revisa la moneda igual que siempre).
+  async function marcarFactura(preseleccion) {
+    $('campo-proveedor-pago').value = preseleccion.proveedorId;
+    await cargarFacturas();
+    const casilla = $('pagar-' + preseleccion.facturaId);
+    if (!casilla) return;
+    casilla.checked = true;
+    casilla.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   function cerrar() {

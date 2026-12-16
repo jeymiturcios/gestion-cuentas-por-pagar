@@ -15,6 +15,23 @@
   window.FormularioPago.preparar({ alGuardar: recargar });
 
   await window.Portal.iniciar({ alCambiarEmpresa: cargar });
+  abrirPagoPedido();
+
+  // Desde Vencimientos se llega con /pagos?proveedor=…&factura=…: se abre el
+  // diálogo con esa factura marcada. El proveedor tiene que ser de la empresa
+  // elegida; si no, se ignora. Se limpia la dirección para que recargar la
+  // página no vuelva a abrir el diálogo.
+  function abrirPagoPedido() {
+    const pedido = new URLSearchParams(window.location.search);
+    const proveedorId = pedido.get('proveedor');
+    if (!proveedores.some(function (p) { return p.id === proveedorId; })) return;
+
+    window.history.replaceState(null, '', window.location.pathname);
+    window.FormularioPago.abrir(window.Portal.empresaActual(), proveedores, {
+      proveedorId: proveedorId,
+      facturaId: pedido.get('factura')
+    });
+  }
 
   // ---------- Datos ----------
 
