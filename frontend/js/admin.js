@@ -66,12 +66,13 @@
   // ---------- Resumen y tabla ----------
 
   function pintar() {
-    const activos = proveedores.filter(FILTROS.activos);
+    const activos = proveedores.filter(function (p) { return FILTROS.activos(p); });
     pintarResumen(activos);
 
+    const seVe = FILTROS[$('filtro-activo').value];
     const termino = $('buscador').value.trim().toLowerCase();
     const visibles = proveedores
-      .filter(FILTROS[$('filtro-activo').value])
+      .filter(function (p) { return seVe(p); })
       .filter(function (p) {
         return [p.codigo, p.razon_social, p.nombre_comercial, p.rtn]
           .some(function (valor) { return (valor || '').toLowerCase().includes(termino); });
