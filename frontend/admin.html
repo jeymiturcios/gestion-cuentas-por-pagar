@@ -26,11 +26,10 @@
             <h1>Proveedores <span id="contador" class="contador"></span></h1>
             <p id="empresa-actual" class="portal-sub"></p>
           </div>
-          <label class="buscador">
-            <span class="visualmente-oculto">Buscar proveedor</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="buscador" type="search" placeholder="Buscar por nombre o RTN" autocomplete="off">
-          </label>
+          <button id="boton-nuevo-proveedor" class="boton boton-primario encabezado-boton" type="button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Registrar proveedor</span>
+          </button>
         </div>
 
         <div class="resumen">
@@ -52,16 +51,33 @@
           </div>
         </div>
 
+        <div class="filtros">
+          <label class="buscador">
+            <span class="visualmente-oculto">Buscar proveedor</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="buscador" type="search" placeholder="Buscar por código, nombre o RTN" autocomplete="off">
+          </label>
+          <label class="filtro">
+            <span class="visualmente-oculto">Mostrar</span>
+            <select id="filtro-activo">
+              <option value="activos">Activos</option>
+              <option value="desactivados">Desactivados</option>
+              <option value="todos">Todos</option>
+            </select>
+          </label>
+        </div>
+
         <section class="tabla-tarjeta" aria-labelledby="titulo-tabla">
           <h2 id="titulo-tabla" class="visualmente-oculto">Lista de proveedores</h2>
           <table class="tabla">
             <thead>
               <tr>
                 <th scope="col">Proveedor</th>
-                <th scope="col">RTN</th>
+                <th scope="col">RTN / NIT</th>
                 <th scope="col">Contacto</th>
                 <th scope="col">CAI vence</th>
                 <th scope="col">Estado del CAI</th>
+                <th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody id="cuerpo-tabla"></tbody>
@@ -72,11 +88,173 @@
     </div>
   </div>
 
+  <!-- Ficha del proveedor (decisión 8 de la cliente). Lo obligatorio lleva "required";
+       el servidor lo vuelve a revisar todo. -->
+  <dialog id="dialogo-proveedor" class="dialogo dialogo-ancho" aria-labelledby="titulo-dialogo-proveedor">
+    <form id="formulario-proveedor" class="dialogo-formulario">
+      <h2 id="titulo-dialogo-proveedor">Registrar proveedor</h2>
+
+      <div class="formulario-rejilla">
+        <div class="campo">
+          <label for="campo-codigo">Código</label>
+          <input id="campo-codigo" type="text" maxlength="30" required autocomplete="off" placeholder="PROV-0001">
+        </div>
+        <div class="campo">
+          <label for="campo-tipo">Tipo</label>
+          <select id="campo-tipo" required>
+            <option value="LOCAL">Local</option>
+            <option value="EXTRANJERO">Extranjero</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="campo-razon-social">Razón social</label>
+          <input id="campo-razon-social" type="text" maxlength="200" required autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-nombre-comercial">Nombre comercial</label>
+          <input id="campo-nombre-comercial" type="text" maxlength="200" required autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label for="campo-rtn"><span id="etiqueta-rtn">RTN</span> <small id="ayuda-rtn"></small></label>
+          <input id="campo-rtn" type="text" maxlength="40" required autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-pais">País <small>(código de 2 letras: HN, US, GT…)</small></label>
+          <input id="campo-pais" type="text" maxlength="2" required autocomplete="off" pattern="[A-Za-z]{2}">
+        </div>
+
+        <div class="campo">
+          <label for="campo-telefono">Teléfono</label>
+          <input id="campo-telefono" type="tel" maxlength="30" required autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-pbx">PBX <small>(opcional)</small></label>
+          <input id="campo-pbx" type="tel" maxlength="30" autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label for="campo-email">Correo <small>(opcional)</small></label>
+          <input id="campo-email" type="email" maxlength="200" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-categoria">Categoría <small>(opcional)</small></label>
+          <input id="campo-categoria" type="text" maxlength="100" autocomplete="off">
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="campo-direccion">Dirección <small>(opcional)</small></label>
+          <textarea id="campo-direccion" rows="2" maxlength="300"></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="campo-limite">Límite de crédito <small>(opcional, no bloquea facturas)</small></label>
+          <input id="campo-limite" type="number" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="campo">
+          <label for="campo-limite-moneda">Moneda del límite</label>
+          <select id="campo-limite-moneda">
+            <option value="HNL">Lempiras (L)</option>
+            <option value="USD">Dólares ($)</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="campo-plazo">Plazo de crédito en días <small>(opcional)</small></label>
+          <input id="campo-plazo" type="number" min="0" step="1">
+        </div>
+        <div class="campo">
+          <label for="campo-descuento">Descuento (%) <small>(opcional)</small></label>
+          <input id="campo-descuento" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="campo-centro-costo">Centro de costo <small>(opcional)</small></label>
+          <input id="campo-centro-costo" type="text" maxlength="100" autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label for="campo-contacto-nombre">Contacto: nombre <small>(opcional)</small></label>
+          <input id="campo-contacto-nombre" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="campo-contacto-telefono">Contacto: teléfono <small>(opcional)</small></label>
+          <input id="campo-contacto-telefono" type="tel" maxlength="30" autocomplete="off">
+        </div>
+        <div class="campo campo-ancho">
+          <label for="campo-contacto-email">Contacto: correo <small>(opcional)</small></label>
+          <input id="campo-contacto-email" type="email" maxlength="200" autocomplete="off">
+        </div>
+      </div>
+
+      <p id="error-proveedor" class="alerta alerta-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button id="boton-cancelar-proveedor" class="boton boton-borde" type="button">Cancelar</button>
+        <button id="boton-guardar-proveedor" class="boton boton-primario" type="submit">Guardar proveedor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Tabla de CAI del proveedor: cada CAI con su rango y su fecha límite.
+       Un CAI no se borra ni se edita: se desactiva y se registra otro. -->
+  <dialog id="dialogo-cai" class="dialogo dialogo-ancho" aria-labelledby="titulo-dialogo-cai">
+    <div class="dialogo-formulario">
+      <div class="detalle-encabezado">
+        <div>
+          <h2 id="titulo-dialogo-cai">CAI del proveedor</h2>
+          <p id="cai-sub" class="portal-sub"></p>
+        </div>
+        <button id="boton-cerrar-cai" class="boton boton-borde boton-chico" type="button">Cerrar</button>
+      </div>
+
+      <section class="movimientos" aria-labelledby="titulo-lista-cai">
+        <div class="movimientos-encabezado">
+          <h3 id="titulo-lista-cai">CAI registrados</h3>
+          <button id="boton-agregar-cai" class="boton boton-borde boton-chico" type="button">Registrar CAI</button>
+        </div>
+
+        <form id="formulario-cai" class="formulario-movimiento" hidden>
+          <div class="formulario-rejilla">
+            <div class="campo campo-ancho">
+              <label for="campo-cai">Número de CAI</label>
+              <input id="campo-cai" type="text" maxlength="60" required autocomplete="off" placeholder="A1B2C3-D4E5F6-0A1B2C-3D4E5F-6A7B8C-9D">
+            </div>
+            <div class="campo">
+              <label for="campo-rango-desde">Rango desde</label>
+              <input id="campo-rango-desde" type="text" required autocomplete="off" placeholder="000-001-01-00000001" pattern="\d{3}-\d{3}-\d{2}-\d{8}">
+            </div>
+            <div class="campo">
+              <label for="campo-rango-hasta">Rango hasta</label>
+              <input id="campo-rango-hasta" type="text" required autocomplete="off" placeholder="000-001-01-00005000" pattern="\d{3}-\d{3}-\d{2}-\d{8}">
+            </div>
+            <div class="campo">
+              <label for="campo-fecha-limite">Fecha límite de emisión</label>
+              <input id="campo-fecha-limite" type="date" required>
+            </div>
+          </div>
+          <p id="error-cai" class="alerta alerta-error" role="alert" hidden></p>
+          <div class="dialogo-acciones">
+            <button id="boton-cancelar-cai" class="boton boton-borde boton-chico" type="button">Cancelar</button>
+            <button id="boton-guardar-cai" class="boton boton-primario boton-chico" type="submit">Guardar CAI</button>
+          </div>
+        </form>
+
+        <p id="error-estado-cai" class="alerta alerta-error" role="alert" hidden></p>
+        <ul id="lista-cai" class="lista-movimientos"></ul>
+        <p id="estado-cai" class="estado-movimientos" role="status"></p>
+      </section>
+    </div>
+  </dialog>
+
   <noscript><p class="alerta alerta-error noscript">El portal necesita JavaScript activado.</p></noscript>
   <script src="/js/marco.js"></script>
   <script src="/vendor/supabase-2.119.2.js"></script>
   <script src="/js/sesion.js"></script>
   <script src="/js/portal.js"></script>
+  <script src="/js/formulario-proveedor.js"></script>
+  <script src="/js/cai-proveedor.js"></script>
   <script src="/js/admin.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
 </body>

@@ -7,7 +7,7 @@
 //     directo al servidor; si no hay red, falla y la usuaria lo ve.
 //   - Los datos guardados se borran al cerrar sesion y al iniciar una nueva.
 
-const CACHE_SITIO = 'cxp-v9';        // HTML, CSS, JS e iconos
+const CACHE_SITIO = 'cxp-v10';        // HTML, CSS, JS e iconos
 const CACHE_DATOS = 'cxp-datos-v1';  // ultimas respuestas de solo lectura de la API
 const CACHES_VALIDAS = [CACHE_SITIO, CACHE_DATOS];
 
@@ -21,6 +21,8 @@ const PRECARGA = [
   '/js/sesion.js',
   '/js/login.js',
   '/js/admin.js',
+  '/js/formulario-proveedor.js',
+  '/js/cai-proveedor.js',
   '/js/marco.js',
   '/js/portal.js',
   '/js/facturas.js',
