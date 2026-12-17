@@ -88,9 +88,11 @@ C4Component
 
 | Contenedor | Estado |
 |---|---|
-| API | Publicada en Vercel: proveedores, empresas, sesión, config y healthcheck |
-| Base de datos | Esquema, CAI por proveedor, RLS y usuarios de Supabase Auth (migraciones 01 a 04) |
+| API | Publicada en Vercel: proveedores y su tabla de CAI, facturas (con recargos, notas de crédito y adjuntos), pagos, anulaciones, vencimientos, resumen de inicio, reportes (estado de cuenta en Excel, balances y pendientes), empresas, sesión, config y healthcheck |
+| Base de datos | Esquema, CAI por proveedor, RLS, usuarios de Supabase Auth, gravado y exento, saldo calculado, pagos, notas y recargos, anulaciones, ficha completa del proveedor y adjuntos (migraciones 01 a 12) |
 | Autenticación | Supabase Auth con correo y contraseña (ADR-004) |
-| Aplicación web | Publicada en Vercel: login en `/` (`/login` redirige ahí), portal de proveedores, PWA y 404 (ADR-006) |
+| Aplicación web | Publicada en Vercel: login en `/` (`/login` redirige ahí), Inicio, Proveedores, Facturas, Pagos, Vencimientos y Reportes; PWA y 404 (ADR-006) |
 | Archivos | Depósito privado `adjuntos` en Supabase Storage (migraciones 11 y 12): un archivo vigente por factura; subir, ver con enlace de 60 s y anular desde el detalle de la factura |
-| Tipo de cambio del BCH | Planificado: autocompletado y editable |
+| Tipo de cambio del BCH | Se escribe en cada factura o pago en dólares y queda guardado en el documento. Planificado: sugerir la tasa del día |
+| Aviso de CAI por correo | En pausa hasta tener el dominio de la empresa (la alerta en el sistema ya funciona) |
+| Usuarios y roles | Planificado: los permisos de cada perfil están por confirmar con la cliente; hoy las usuarias se crean desde Supabase |
