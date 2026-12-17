@@ -110,13 +110,26 @@
     return window.Portal.formatoMonto(window.Portal.sumarPorMoneda(lista, 'saldo', moneda), moneda);
   }
 
+  // El clip dice que la factura tiene su archivo vigente (los anulados no cuentan).
+  function conClip(td, tieneArchivo) {
+    if (!tieneArchivo) return td;
+    const clip = document.createElement('span');
+    clip.className = 'clip-archivo';
+    clip.setAttribute('role', 'img');
+    clip.setAttribute('aria-label', 'Tiene archivo');
+    clip.title = 'Tiene archivo';
+    clip.textContent = '📎';
+    td.querySelector('.celda-secundaria').appendChild(clip);
+    return td;
+  }
+
   function filaDeFactura(f) {
     const celda = window.Portal.celda;
     const fecha = window.Portal.formatoFecha;
     const monto = window.Portal.formatoMonto;
     const tr = document.createElement('tr');
 
-    tr.appendChild(celda('Proveedor', f.proveedor, 'Factura ' + f.numero_factura));
+    tr.appendChild(conClip(celda('Proveedor', f.proveedor, 'Factura ' + f.numero_factura), f.tiene_archivo));
     tr.appendChild(celda('Fecha', fecha(f.fecha_factura)));
     tr.appendChild(celda('Vence', fecha(f.fecha_vencimiento)));
     tr.appendChild(celda('Total', monto(f.total, f.moneda)));

@@ -188,7 +188,7 @@ Tres reportes. El estado de cuenta tiene botón **Exportar a Excel**, que es lo 
 - **Ver:** `GET /api/facturas/:id/adjuntos/:adjuntoId/enlace` devuelve un enlace firmado que vence en 60 segundos; el navegador lo abre en otra pestaña, donde también se puede descargar.
 - **Anular:** `POST /api/facturas/:id/adjuntos/:adjuntoId/anular`, con motivo. El archivo no se borra ni del depósito ni de la tabla (migración 11).
 - Una factura tiene un solo archivo vigente: la API responde 409 si ya tiene uno, y la base lo asegura con un índice único parcial (migración 12). En una anulada no se suben (decisión de la autora, 16/12/2026).
-- En `/facturas`, el detalle de la factura tiene la sección "Archivo de la factura" para subir, ver y anular. "Adjuntar archivo" solo aparece si no hay uno vigente; los anulados quedan plegados bajo "Ver N anulados", con su motivo. **Pendiente:** el clip en la lista de facturas que indica si tiene archivos.
+- En `/facturas`, el detalle de la factura tiene la sección "Archivo de la factura" para subir, ver y anular. "Adjuntar archivo" solo aparece si no hay uno vigente; los anulados quedan plegados bajo "Ver N anulados", con su motivo. En la lista de facturas, un clip junto al número indica que la factura tiene su archivo vigente (`GET /api/facturas` devuelve `tiene_archivo`).
 
 ### 9.5 Inicio (`/inicio`)
 

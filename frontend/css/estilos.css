@@ -849,6 +849,12 @@ body > .error:first-child {
   word-break: break-word;
 }
 
+/* El clip de la factura con archivo; inline-block para que no se tache en una anulada */
+.clip-archivo {
+  display: inline-block;
+  margin-left: 0.35rem;
+}
+
 .estado-tabla {
   padding: 2rem 1rem;
   text-align: center;
