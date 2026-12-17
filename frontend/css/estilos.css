@@ -1018,10 +1018,29 @@ body > .error:first-child {
   text-decoration: line-through;
 }
 
-.estado-movimientos {
+.estado-movimientos,
+.ayuda-adjuntos {
   margin: 0;
   font-size: 0.88rem;
   color: var(--tinta-2);
+}
+
+.movimiento .acciones-adjunto {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* "Ver 2 anulados": discreto, para que lo vigente sea lo que se ve primero */
+.boton-enlace {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--azul);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 @media (min-width: 640px) {
