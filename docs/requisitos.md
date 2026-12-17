@@ -169,3 +169,18 @@ Reportes (decisión de la autora, 16/12/2026, sobre la sección 3):
   las facturas y los movimientos con fecha hasta ese día, sin lo anulado.
 - Se exporta a Excel el estado de cuenta (lo que pide la sección 3); el balance
   y las facturas pendientes se ven en pantalla.
+
+Archivos adjuntos de las facturas (decisión de la autora, 16/12/2026, sobre la
+sección 1 y la decisión 6):
+
+- Una factura tiene un solo archivo vigente, como dice la sección 1 ("un
+  documento adjunto"). Para cambiarlo se anula el actual y se sube otro.
+- Solo PDF, JPG o PNG de hasta 10 MB. El servidor revisa el archivo que de
+  verdad llegó, no lo que dice el navegador.
+- Los archivos son privados: solo se abren desde el sistema, con un enlace que
+  vence en 60 segundos.
+- Un archivo equivocado no se borra: se anula con motivo, y queda quién y
+  cuándo. Ya no se puede abrir, y para que la lista no se llene de archivos
+  que ya no sirven, los anulados quedan plegados bajo "Ver N anulados".
+- A una factura anulada no se le suben archivos; los que ya tenía se siguen
+  viendo.
