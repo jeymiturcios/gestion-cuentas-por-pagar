@@ -92,5 +92,5 @@ C4Component
 | Base de datos | Esquema, CAI por proveedor, RLS y usuarios de Supabase Auth (migraciones 01 a 04) |
 | Autenticación | Supabase Auth con correo y contraseña (ADR-004) |
 | Aplicación web | Publicada en Vercel: login en `/` (`/login` redirige ahí), portal de proveedores, PWA y 404 (ADR-006) |
-| Archivos | Planificado (tabla `adjuntos` lista) |
+| Archivos | Depósito privado `adjuntos` en Supabase Storage (migraciones 11 y 12): un archivo vigente por factura; subir, ver con enlace de 60 s y anular desde el detalle de la factura |
 | Tipo de cambio del BCH | Planificado: autocompletado y editable |

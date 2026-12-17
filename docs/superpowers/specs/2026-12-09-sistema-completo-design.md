@@ -182,11 +182,13 @@ Tres reportes. El estado de cuenta tiene botón **Exportar a Excel**, que es lo 
 
 - Un *bucket* **privado** de Supabase Storage llamado `adjuntos`, con la ruta `empresa_id/factura_id/<uuid>.<ext>`.
 - **El archivo no pasa por la API:** las funciones de Vercel aceptan cuerpos de hasta unos 4.5 MB, y el límite pedido es 10 MB. Por eso:
-  1. `POST /api/facturas/:id/adjuntos/url-subida` revisa el acceso, el tipo (PDF, JPG o PNG) y el tamaño declarado, y devuelve un enlace de subida firmado.
-  2. El navegador sube el archivo directo a Supabase (la CSP ya permite `*.supabase.co`).
-  3. `POST /api/facturas/:id/adjuntos` confirma: verifica que el archivo existe y que su tamaño y tipo reales cumplen, y recién ahí guarda la fila en `adjuntos` (la columna `url` guarda la ruta interna, no un enlace público).
-- **Ver o descargar:** `GET /api/adjuntos/:id/enlace` devuelve un enlace firmado que vence en 60 segundos.
-- En `/facturas`, cada factura muestra un clip si tiene adjunto, y el detalle permite subir, ver y descargar.
+  1. `POST /api/facturas/:id/adjuntos/subida` revisa el acceso, que la factura no esté anulada, el tipo (PDF, JPG o PNG) y el tamaño declarado, y devuelve un permiso de subida firmado.
+  2. El navegador sube el archivo directo a Supabase (la CSP ya permite `*.supabase.co`). El depósito también rechaza lo que no sea PDF, JPG o PNG o pase de 10 MB.
+  3. `POST /api/facturas/:id/adjuntos` confirma: verifica que la ruta es de esa factura, que el archivo existe y que su tamaño y tipo reales cumplen (si no, lo quita), y recién ahí guarda la fila en `adjuntos` con quién lo subió (la columna `url` guarda la ruta interna, no un enlace público).
+- **Ver:** `GET /api/facturas/:id/adjuntos/:adjuntoId/enlace` devuelve un enlace firmado que vence en 60 segundos; el navegador lo abre en otra pestaña, donde también se puede descargar.
+- **Anular:** `POST /api/facturas/:id/adjuntos/:adjuntoId/anular`, con motivo. El archivo no se borra ni del depósito ni de la tabla (migración 11).
+- Una factura tiene un solo archivo vigente: la API responde 409 si ya tiene uno, y la base lo asegura con un índice único parcial (migración 12). En una anulada no se suben (decisión de la autora, 16/12/2026).
+- En `/facturas`, el detalle de la factura tiene la sección "Archivo de la factura" para subir, ver y anular. "Adjuntar archivo" solo aparece si no hay uno vigente; los anulados quedan plegados bajo "Ver N anulados", con su motivo. **Pendiente:** el clip en la lista de facturas que indica si tiene archivos.
 
 ### 9.5 Inicio (`/inicio`)
 

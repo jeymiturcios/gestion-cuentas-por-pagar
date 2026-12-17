@@ -51,6 +51,7 @@
       // guardar maneja y muestra sus propios errores.
       $('formulario-' + nombre).addEventListener('submit', function (evento) { void guardar(evento, nombre); });
     });
+    window.AdjuntosFactura.preparar();
   }
 
   async function abrir(empresaActual, facturaElegida) {
@@ -59,7 +60,7 @@
     Object.keys(FORMULARIOS).forEach(ocultarFormulario);
     pintarFactura();
     $('dialogo-detalle').showModal();
-    await cargarMovimientos();
+    await Promise.all([cargarMovimientos(), window.AdjuntosFactura.abrir(empresa, factura)]);
   }
 
   // ---------- La factura y su saldo ----------

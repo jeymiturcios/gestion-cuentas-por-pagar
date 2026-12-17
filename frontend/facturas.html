@@ -259,6 +259,23 @@
         <ul id="lista-notas" class="lista-movimientos"></ul>
         <p id="estado-notas" class="estado-movimientos" role="status"></p>
       </section>
+
+      <section class="movimientos" aria-labelledby="titulo-adjuntos">
+        <div class="movimientos-encabezado">
+          <h3 id="titulo-adjuntos">Archivo de la factura</h3>
+          <button id="boton-subir-adjunto" class="boton boton-borde boton-chico" type="button">Adjuntar archivo</button>
+        </div>
+        <input id="campo-adjunto" type="file" accept="application/pdf,image/jpeg,image/png" aria-label="Archivo de la factura" hidden>
+        <p class="ayuda-adjuntos">Un archivo por factura: PDF, JPG o PNG de hasta 10 MB. Para cambiarlo, anule el actual. Solo lo ven las usuarias de la empresa.</p>
+        <p id="error-adjunto" class="alerta alerta-error" role="alert" hidden></p>
+
+        <ul id="lista-adjuntos" class="lista-movimientos"></ul>
+        <p id="estado-adjuntos" class="estado-movimientos" role="status"></p>
+
+        <!-- Los anulados no se borran: quedan aquí, plegados, con su motivo. -->
+        <button id="boton-ver-anulados" class="boton-enlace" type="button" aria-expanded="false" aria-controls="lista-adjuntos-anulados" hidden></button>
+        <ul id="lista-adjuntos-anulados" class="lista-movimientos" hidden></ul>
+      </section>
     </div>
   </dialog>
 
@@ -269,6 +286,7 @@
   <script src="/js/portal.js"></script>
   <script src="/js/formulario-factura.js"></script>
   <script src="/js/anular.js"></script>
+  <script src="/js/adjuntos-factura.js"></script>
   <script src="/js/detalle-factura.js"></script>
   <script src="/js/facturas.js"></script>
   <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}</script>
