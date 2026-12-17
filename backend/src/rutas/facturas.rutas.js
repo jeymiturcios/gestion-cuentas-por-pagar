@@ -9,6 +9,7 @@ const capturarErrores = require('../middlewares/capturarErrores');
 const { sinAccesoAEmpresa } = require('./acceso');
 const { rutaDeAnular } = require('./anulacion');
 const rutasMovimientos = require('./movimientos.rutas');
+const rutasAdjuntos = require('./adjuntos.rutas');
 
 const router = express.Router();
 
@@ -82,8 +83,9 @@ router.post('/:id/anular', rutaDeAnular({
   falloAlAnular: 'No se pudo anular la factura'
 }));
 
-// Notas de crédito y recargos de una factura: /api/facturas/:facturaId/...
+// Notas de crédito, recargos y archivos de una factura: /api/facturas/:facturaId/...
 // Van dentro de este router para que la sesión se revise una sola vez.
 router.use('/:facturaId', rutasMovimientos);
+router.use('/:facturaId', rutasAdjuntos);
 
 module.exports = router;
