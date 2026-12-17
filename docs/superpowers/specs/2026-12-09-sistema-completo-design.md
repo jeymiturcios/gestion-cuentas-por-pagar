@@ -240,15 +240,18 @@ Del más útil y chico al más grande, para negociarlo con la cliente:
 
 Para que ningún módulo prometido en el README se pierda:
 
+Estado al 16/12/2026:
+
 | Módulo del README | Dónde se cumple | Estado |
 |---|---|---|
 | Autenticación | Login con Supabase Auth (ADR-004), `verificarSesion` | Hecho |
-| Usuarios y roles | 9.8 | Fase 2 |
-| Proveedores | Lista con estado del CAI (hecho) · crear y editar en 9.1 | Parcial · Fase 2 |
-| Facturas (con adjunto) | Registro y seguimiento en 5.2 · adjunto en 9.4 | Fase 1 · Fase 2 |
-| Cuentas por pagar | Saldo y estado por factura en 5.2 · Vencimientos en 9.2 · Inicio en 9.5 | Fase 1 · Fase 2 |
-| Pagos | 5.3 · anulación en 9.6 | Fase 1 · Fase 2 |
-| Reportes | 9.3 | Fase 2 |
+| Usuarios y roles | 9.8 | Pendiente: los permisos de cada perfil están por confirmar con la cliente |
+| Proveedores | Lista con estado del CAI · crear, editar, desactivar y tabla de CAI en 9.1 | Hecho (el aviso del CAI por correo, en pausa hasta tener el dominio de la empresa) |
+| Facturas (con adjunto) | Registro y seguimiento en 5.2 · adjunto en 9.4 | Hecho |
+| Cuentas por pagar | Saldo y estado por factura en 5.2 · Vencimientos en 9.2 · Inicio en 9.5 | Hecho |
+| Pagos | 5.3 · anulación en 9.6 | Hecho |
+| Reportes | 9.3 | Hecho |
+| Tipo de cambio | 9.7 | Parcial: cada documento guarda su tasa; falta sugerir la tasa del día |
 
 ### 9.11 Preguntas para la cliente (originales; ver sección 10 para las respondidas)
 
