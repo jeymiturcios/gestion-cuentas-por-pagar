@@ -18,6 +18,7 @@
 
   let empresa = null;
   let factura = null;
+  let alCambiarLista = null; // recarga la lista de facturas, para el clip
   let consultaActual = 0; // descarta respuestas viejas si se abre otra factura
 
   function rutaDeAdjuntos() {
@@ -31,11 +32,17 @@
     $('campo-adjunto').addEventListener('change', function () { void subir(); });
   }
 
-  async function abrir(empresaActual, facturaElegida) {
+  async function abrir(empresaActual, facturaElegida, alCambiar) {
     empresa = empresaActual;
     factura = facturaElegida;
+    alCambiarLista = alCambiar;
     mostrarError('');
     await cargar();
+  }
+
+  // Después de subir o anular: el archivo aquí y el clip en la lista.
+  async function despuesDeCambiar() {
+    await Promise.all([cargar(), alCambiarLista()]);
   }
 
   // Se puede subir solo si la factura no está anulada (solo se ven los que
@@ -167,7 +174,7 @@
       textoBoton: 'Anular archivo',
       url: rutaDeAdjuntos() + '/' + encodeURIComponent(adjunto.id) + '/anular',
       empresaId: empresa.id,
-      alAnular: cargar
+      alAnular: despuesDeCambiar
     });
   }
 
@@ -217,7 +224,7 @@
     P.mostrarEstado('estado-adjuntos', 'Subiendo ' + archivo.name + '…');
     try {
       await subirArchivo(archivo);
-      await cargar();
+      await despuesDeCambiar();
     } catch (error) {
       P.mostrarEstado('estado-adjuntos', '');
       mostrarError(error.message);

@@ -16,6 +16,7 @@ const SESION = { Authorization: 'Bearer token-valido' };
 let respuestas;
 let filaInsertada;
 let filtros;
+let columnasPedidas;
 
 // Como la base real: si se piden columnas sueltas, solo devuelve esas.
 function soloColumnas(resultado, columnas) {
@@ -31,7 +32,7 @@ function consulta(tabla) {
   const resultado = respuestas[tabla];
   let columnas;
   const q = {
-    select: (pedidas) => { columnas = pedidas; return q; },
+    select: (pedidas) => { columnas = pedidas; columnasPedidas[tabla] = pedidas; return q; },
     eq: (columna, valor) => { filtros.push([tabla, columna, valor]); return q; },
     insert: (fila) => { filaInsertada = fila; return q; },
     in: () => Promise.resolve(soloColumnas(resultado, columnas)),
@@ -89,6 +90,7 @@ beforeEach(() => {
   };
   filaInsertada = null;
   filtros = [];
+  columnasPedidas = {};
 
   supabase.from.mockReset();
   supabase.rpc.mockReset();
@@ -175,6 +177,30 @@ describe('GET /api/facturas', () => {
       id: 'f1', proveedor: 'Cables Demo', pagado: 2000, saldo: 2600, estado: 'PARCIAL'
     });
     expect(respuesta.body[0].proveedores).toBeUndefined();
+  });
+
+  // El clip de la lista: solo cuenta el archivo vigente, no los anulados
+  // (un archivo vigente por factura, decisión de la autora, 16/12/2026).
+  it('marca tiene_archivo solo si la factura tiene un archivo vigente', async () => {
+    respuestas.facturas = {
+      data: [
+        { id: 'f1', adjuntos: [{ anulado_at: '2026-12-16T10:00:00Z' }, { anulado_at: null }] },
+        { id: 'f2', adjuntos: [{ anulado_at: '2026-12-16T10:00:00Z' }] },
+        { id: 'f3', adjuntos: [] }
+      ],
+      error: null
+    };
+    respuestas.facturas_saldo = {
+      data: ['f1', 'f2', 'f3'].map((id) => ({ id, pagado: 0, recargos: 0, notas_credito: 0, saldo: 100, estado_calculado: 'PENDIENTE' })),
+      error: null
+    };
+
+    const respuesta = await request(app).get('/api/facturas?empresa_id=empresa-1').set(SESION);
+
+    expect(respuesta.statusCode).toBe(200);
+    expect(respuesta.body.map((f) => f.tiene_archivo)).toEqual([true, false, false]);
+    expect(respuesta.body[0].adjuntos).toBeUndefined();
+    expect(columnasPedidas.facturas).toContain('adjuntos(anulado_at)');
   });
 
   // Regla de la cliente: saldo = total + recargos - pagos - notas de crédito.

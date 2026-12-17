@@ -60,7 +60,7 @@
     Object.keys(FORMULARIOS).forEach(ocultarFormulario);
     pintarFactura();
     $('dialogo-detalle').showModal();
-    await Promise.all([cargarMovimientos(), window.AdjuntosFactura.abrir(empresa, factura)]);
+    await Promise.all([cargarMovimientos(), window.AdjuntosFactura.abrir(empresa, factura, alCambiar)]);
   }
 
   // ---------- La factura y su saldo ----------

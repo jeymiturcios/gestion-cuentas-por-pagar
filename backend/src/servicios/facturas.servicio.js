@@ -147,7 +147,7 @@ async function crearFactura(datos) {
 function consultarFacturas(empresaId, proveedorId) {
   let consulta = supabase
     .from('facturas')
-    .select('*, proveedores(nombre_comercial)')
+    .select('*, proveedores(nombre_comercial), adjuntos(anulado_at)')
     .eq('empresa_id', empresaId);
 
   if (proveedorId) consulta = consulta.eq('proveedor_id', proveedorId);
@@ -163,16 +163,23 @@ function consultarSaldos(idsDeFacturas) {
     .in('id', idsDeFacturas);
 }
 
-// Junta cada factura con su saldo y deja el proveedor como un campo simple.
+// Para el clip de la lista: solo cuenta el archivo vigente, no los anulados.
+function tieneArchivoVigente(adjuntos) {
+  return (adjuntos || []).some((adjunto) => !adjunto.anulado_at);
+}
+
+// Junta cada factura con su saldo y deja el proveedor y el archivo como
+// campos simples.
 function unirConSaldos(facturas, saldos) {
   const saldoPorId = new Map(saldos.map((fila) => [fila.id, fila]));
 
   return facturas.map((factura) => {
-    const { proveedores, ...datos } = factura;
+    const { proveedores, adjuntos, ...datos } = factura;
     const saldo = saldoPorId.get(factura.id);
     return {
       ...datos,
       proveedor: proveedores ? proveedores.nombre_comercial : null,
+      tiene_archivo: tieneArchivoVigente(adjuntos),
       pagado: Number(saldo.pagado),
       recargos: Number(saldo.recargos),
       notas_credito: Number(saldo.notas_credito),
