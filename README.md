@@ -54,84 +54,89 @@ control manual.
 
 ## Tecnologías
 
-- **Frontend:** React y CSS.
-- **Backend:** Node.js y Express.
-- **Base de datos y archivos:** Supabase (PostgreSQL y Storage).
-- **Despliegue:** Vercel.
-- **Control de versiones:** Git y GitHub.
-- **Pruebas:** Jest.
+- **Frontend:** HTML, CSS y JavaScript sin build; PWA con lectura sin conexión.
+- **Backend:** Node.js y Express, separado en rutas y servicios.
+- **Base de datos, sesión y archivos:** Supabase (PostgreSQL con RLS, Auth y Storage).
+- **Despliegue:** Vercel (páginas estáticas y la API como función serverless).
+- **Control de versiones:** Git y GitHub, con `main` protegida y cambios por PR.
+- **Pruebas:** Jest y Supertest para la API; pruebas SQL para las funciones de la base.
 - **Integración continua:** GitHub Actions.
 - **Calidad de código:** SonarCloud.
 
-> Las tecnologías se consideran propuestas y podrán ajustarse durante la implementación.
-> Las decisiones relevantes se documentan en `docs/adr/`.
+Las decisiones y sus alternativas están en [docs/adr/](docs/adr/).
 
 ## Documentación
 
 - [Requisitos del sistema](docs/requisitos.md)
 - [Cliente real y feature construida](docs/cliente-y-feature.md)
+- [Arquitectura (modelo C4)](docs/arquitectura.md)
+- [Bitácora de uso de IA](docs/bitacora-ia.md)
+- [Deuda técnica](docs/deuda-tecnica.md)
 
 
 ## Estructura del repositorio
 
 ```text
+api/                 Entrada de la API en Vercel (exporta la app de Express)
 backend/             API (Node.js y Express)
-frontend/            Aplicación web (React)
-database/            Scripts SQL y datos semilla
-  seed/
-docs/                Requisitos, arquitectura, modelo de datos y ADR
-  adr/
-public/              Archivos estáticos (verificación, íconos)
-tests/               Pruebas automatizadas
+  src/rutas/         Traducen HTTP: validan la petición y responden
+  src/servicios/     Reglas del negocio y consultas a Supabase
+  src/middlewares/   Sesión y manejo de errores
+  tests/             Pruebas con Jest y Supertest
+frontend/            Páginas HTML, CSS y JavaScript sin build; PWA (sw.js)
+database/            Migraciones SQL (01 a 12)
+  pruebas/           Pruebas de las funciones SQL
+  seed/              Datos ficticios de demostración
+docs/                Requisitos, arquitectura C4, ADR, bitácora de IA y deuda técnica
+coverage/            Resumen de cobertura versionado
 .github/workflows/   Integración continua (GitHub Actions)
-.env.example         Plantilla de variables de entorno
-README.md
+vercel.json          Rutas, encabezados de seguridad y CSP
 ```
 
 ## Puesta en marcha
 
-> Comandos previstos; se actualizarán al implementar backend y frontend.
-
-```bash
+```powershell
 # 1. Clonar el repositorio
 git clone https://github.com/jeymiturcios/gestion-cuentas-por-pagar.git
 cd gestion-cuentas-por-pagar
 
-# 2. Configurar variables de entorno
-cp .env.example .env   # completar con los valores reales (nunca versionar .env)
+# 2. Instalar las dependencias de la API
+cd backend; npm install; cd ..
 
-# 3. Instalar dependencias
-npm install
+# 3. Variables de entorno: crear .env en la raíz con los valores de backend/.env.example
 
-# 4. Ejecutar en desarrollo
-npm run dev
+# 4. Páginas y API como en producción, en http://localhost:3000
+vercel dev
 ```
 
 ## Variables de entorno
 
-Copie `.env.example` a `.env` y complete los valores. El archivo `.env` nunca se versiona;
-solo se versiona la plantilla `.env.example` sin secretos.
+La plantilla sin secretos es `backend/.env.example`. `vercel dev` lee un `.env` en la raíz
+del repo. El archivo `.env` nunca se versiona.
 
 ## Pruebas e integración continua
 
-- **Pruebas:** Jest (unidad del cálculo de saldos, vencimientos y aging; API con Supertest).
-- **CI:** GitHub Actions ejecutará instalación, lint, pruebas y build en cada push y pull request.
-- **Cobertura y calidad:** reporte de cobertura de Jest y análisis en SonarCloud.
+```powershell
+cd backend; npm test                 # pruebas
+cd backend; npm run test:coverage    # pruebas + cobertura
+```
+
+- **Pruebas de la API:** Jest y Supertest, con casos de acceso a empresa ajena (403), datos
+  inválidos (400), repetidos (409) y fallas de la base (500). Cobertura de líneas: 99.86 %.
+- **Pruebas de la base:** los scripts de `database/pruebas/` se corren en Supabase y deben
+  terminar con `PRUEBA OK`.
+- **CI:** GitHub Actions corre las pruebas del backend en cada push y PR a `main`.
+- **Calidad:** SonarCloud analiza cada PR. `main` solo acepta PR con las dos verificaciones en verde.
 
 ## Estado del proyecto
 
-**En desarrollo.** Etapa inicial: documentación de requisitos, decisiones de arquitectura y
-estructura del repositorio.
+**Publicado** en Vercel para el curso, con datos ficticios. Funciona: inicio de sesión,
+selector de empresa, proveedores con su tabla de CAI, facturas (gravado, exento, ISV,
+recargos, notas de crédito y archivo adjunto), pagos que cubren una o varias facturas,
+anulaciones con motivo, vencimientos, inicio y reportes (estado de cuenta en Excel,
+balance por proveedor y facturas pendientes).
 
-### Roadmap
-
-1. Documentación base (requisitos, arquitectura, modelo de datos). 
-2. Cierre de requisitos pendientes con la cliente. 
-3. Backend: autenticación, proveedores, facturas y pagos.
-4. Frontend: pantallas y navegación.
-5. Cálculo de saldos y aging con pruebas y cobertura.
-6. Reportería exportable a Excel.
-7. PWA, despliegue con HTTPS y verificación.
+Lo pendiente y por qué está en [docs/deuda-tecnica.md](docs/deuda-tecnica.md).
 
 ## Confidencialidad
 
