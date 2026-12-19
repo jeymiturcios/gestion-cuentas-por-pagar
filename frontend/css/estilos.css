@@ -404,6 +404,7 @@ body > .error:first-child {
 .login {
   display: grid;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .login-panel {
@@ -433,7 +434,7 @@ body > .error:first-child {
   width: 100%;
   max-width: 25rem;
   margin: auto;
-  padding: 2.5rem 0;
+  padding: 1rem 0;
 }
 
 .login-caja h1 {
@@ -1303,8 +1304,8 @@ body > .error:first-child {
   }
 
   .login-formulario {
-    padding: 2rem 3rem;
-  }
+  padding: clamp(1rem, 3vh, 2rem) 3rem;
+}
 
   .portal-acciones {
     width: auto;
